@@ -93,7 +93,7 @@ The following parameters can be changed:
 - Elevation (m): displays the elevation of the ground in MSL.
 This is useful to prevent setting the WP altitude to be below the ground when using MSL.
 - Speed (cm/s) - (MC only): overrides the Default navigation speed (nav_auto_speed) parameter and will attempt to reach the specified speed to the waypoint.
-- User Actions: enables four custom user actions created in the [Programming Framework](../06-advanced-features/programming-framework.mdx) (IPF) to be activated when the waypoint is reached.
+- User Actions: enables four custom user actions created in the [Programming Framework](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/Programming%20Framework.md#waypoints) (IPF) to be activated when the waypoint is reached.
 
 ### PH_TIME
 
@@ -190,7 +190,29 @@ The craft returns to the home location.
 
 ![wp multi mission](/img/mission-control/wp-multimission.png)
 
-INAV allows the creation and saving of multiple missions.
-To access the multi-missions window, click the icon with the branches coming out.
-To add a new mission, press the + icon besides Add New Mission.
-Once completed, click update all to save.
+Multi-missions allows up to 9 missions to be stored in the FC at the same time. It works with missions saved to the EEPROM and loaded from it, rather than missions loaded into the FC by other means. It requires the OSD `MISSION INFO` field be enabled in order to select loaded missions.
+
+Multi-missions can be planned in Configurator Mission Control or with [KiteGC](https://github.com/b14ckyy/Kite-GC) and saved-to or loaded-from the FC as normal. It is also possible to load them into the FC [using the CLI.](https://github.com/iNavFlight/inav/blob/master/docs/Navigation.md#cli-command-wp-to-manage-waypoints)
+
+The OSD `MISSION INFO` field will display the total number of missions loaded on power up. The required mission can be selected either by using the CMS MISSIONS menu or by using the roll stick to change the mission number in the `MISSION INFO` field. `MISSION INFO` will display the mission waypoint count if the current mission number is loaded or 'LOAD' if it isn't. To load a mission use the Mission load stick command.   
+It is also possible to change missions in flight using adjustment function `Multi mission Index Adjustment` or by selecting `MISSION CHANGE` mode. The mission index is changed in `MISSION CHANGE` mode using the WP mode switch to cycle through the available missions. The newly selected mission becomes active when either the adjustment function or `MISSION CHANGE` mode is deselected.
+ 
+Only mission numbers 1 - 9 can be selected and "WP CNT" only appears if a mission has been loaded from a source other than EEPROM. Also waypoint count now only shows the number of WPs in the selected mission.
+
+The only limitation with multi missions relates to single WP RTH missions. There is little purpose in such a mission, but if used it must be saved as mission number 1 (if saved at any other position it will truncate loading of other missions beyond that number).
+
+## WP Planner - On the fly waypoint mission planner
+
+WP PLANNER mode allows a mission to be planned by flying the aircraft to a desired location and saving that position as a waypoint, then repeating for further waypoints until your mission is complete.
+
+The OSD `MISSION INFO` field must be enabled and WP mode must be off before WP PLANNER mode can be used. 
+ 
+When WP PLANNER mode is selected `MISSION INFO` will display `SAVE`. To save a waypoint at the current location, toggle the WP Mode switch. `MISSION INFO` will display `OK` if the waypoint was saved and the WP count will increment. WP Mode must be set to off before another waypoint can be saved (`OK` will change back to `SAVE`). `MISSION INFO` will show `WAIT` if position data isn't valid. e.g. no GPS lock, or `FULL` if all available waypoints have been used.
+
+The mission can be run at any time by turning WP PLANNER mode off and selecting WP mode as usual. In this case the `MISSION INFO` field will display `PLAN` indicating a WP PLANNER mission is currently active.
+
+The mission can be reset if setting `nav_mission_planner_reset` is `ON` and the WP PLANNER Mode switch toggled `ON-OFF-ON` (resets WP count to 0). It is possible to save the mission to the FC EEPROM on disarm in the usual way, e.g. by using the Save WP Mission stick command.
+
+:::Note 
+Unlike other Nav modes WP PLANNER will work when disarmed. It should also be noted that it saves the WP altitude using the sea level datum. So if a WP is set with the craft on the ground it will use ground level as the WP altitude regardless of the subsequent takeoff location.
+:::
