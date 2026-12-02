@@ -173,8 +173,11 @@ It used to be the hard limit for navigation bank.
 It is now the **sustained bank the autopilot plans for** — every turn radius, every turn-in point and every loiter circle is sized for it.
 :::
 
-While the plane is holding a planned turn or a loiter circle, the roll output may briefly go above that target to hold the geometry against wind, up to the real limit set by [max_angle_inclination_rll](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#max_angle_inclination_rll).
+While the plane is holding a planned turn or a loiter circle, the roll output may briefly go above that target to hold the geometry against wind.
+The reserve is fixed at 30 % more lateral acceleration than `nav_fw_bank_angle` gives, which is about 42° for the default of 35° and about 66° for 60°.
+It never exceeds [max_angle_inclination_rll](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#max_angle_inclination_rll), so a lower angle limit still wins.
 That reserve is what keeps a circle round in wind instead of letting it drift wide.
+Once it is used up, the turn widens instead of banking steeper.
 
 In practice: set `nav_fw_bank_angle` to the bank your plane can hold comfortably and continuously, not to the most it can survive.
 The default of 35° suits most models.
