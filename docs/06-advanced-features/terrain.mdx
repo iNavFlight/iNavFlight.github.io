@@ -63,7 +63,7 @@ Setup has two parts — preparing the **SD card**, then configuring **INAV** —
 
 ### 2.1 SD Card Setup
 
-**Format the card.** Use a single partition, **maximum 4 GB**, formatted as **FAT32**. Always reformat before installing a new set of terrain files, even when reusing a card — this avoids filesystem errors.
+**Format the card.** Format it as **FAT32** with the official [SD Memory Card Formatter](https://www.sdcard.org/downloads/formatter/) from the SD Association. Use a card of **32 GB or smaller** (SDHC) — the formatter gives larger (SDXC) cards exFAT, which INAV cannot read. Always reformat before installing a new set of terrain files, even when reusing a card — this avoids filesystem errors.
 
 **Use a quality card.** Use only quality, branded SD cards from reputable manufacturers. The terrain system is sensitive to read speed and reliability; low-quality or counterfeit cards can cause read errors, display dropouts, or the feature disabling itself mid-flight. If you see problems, swap the card before troubleshooting anything else.
 
@@ -76,7 +76,7 @@ Setup has two parts — preparing the **SD card**, then configuring **INAV** —
 The `.TER` format is **INAV-specific**. Do not use data from [terrain.ardupilot.org](https://terrain.ardupilot.org/) or copy ArduPilot `.DAT` files onto the card — they will not be read correctly.
 :::
 
-**Copy the tiles.** Copy the generated `.TER` files into the **root directory** of the freshly formatted card:
+**Copy the tiles.** Copy the generated `.TER` files into the **root directory** of the **freshly formatted card**:
 
 ```
 SDCARD:\
@@ -156,7 +156,7 @@ Any SD card read failure — during the pre-arm check or in flight — automatic
 
 **Feature disables itself mid-flight:**
 - Most often caused by a slow or low-quality SD card — replace it with a branded, high-speed card.
-- Confirm the partition is ≤ 4 GB and formatted FAT32 — larger partitions or exFAT can cause intermittent read failures.
+- Confirm the card is formatted FAT32 — exFAT is not supported. Reformat it with the [SD Memory Card Formatter](https://www.sdcard.org/downloads/formatter/) and recopy the terrain files.
 
 **Value appears but is clearly wrong:**
 - Reformat the card and recopy the terrain files — a corrupted or partially overwritten FAT32 filesystem can produce plausible but incorrect values.
