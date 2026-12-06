@@ -113,33 +113,35 @@ Then enable the OSD **"Terrain AGL"** element — in the Configurator OSD tab it
 Before arming, confirm the whole chain is working on the ground:
 
 1. **Get a valid GPS fix.** Terrain data is loaded only **after** the first valid GPS fix. No fix means no data.
-2. **Confirm the home tile is present.** The `.TER` file covering your take-off position must exist on the card — it is read first to establish the altitude reference.
+2. **Confirm the take-off tile is present.** The `.TER` file covering the spot where you will arm must exist on the card — it is read first to establish the altitude reference.
 3. **Wait for the OSD value to appear** in the "Terrain AGL" (or "Rangefinder distance") element while still disarmed. If it appears, the card is being read correctly and the reference is set.
 
 :::warning[Confirm the value before you arm]
-INAV reads the home-position tile as a pre-arm check, on the ground, after the first GPS fix and while disarmed. If you arm **before** that read succeeds, INAV will not attempt any SD card reads for the rest of that flight. If that happens: disarm, wait for the OSD value to appear, then arm again.
+INAV reads the tile under the aircraft as a pre-arm check, on the ground, while it is disarmed and has a GPS fix. The reference is taken where the aircraft stands when you arm, so if you carry it to another spot after the first fix, wait for the value there. If you arm **before** that read succeeds, INAV keeps trying to read the take-off spot in flight and reads nothing else from the card until it has it, so terrain data is missing for the first part of the flight or all of it. If that happens: disarm, wait for the OSD value to appear, then arm again. If you arm with no GPS fix at all, there is no reference and no terrain data for that flight.
 :::
 
 ## 3. How Terrain Works
 
 ### Establishing the Home Reference
 
-When the first valid GPS fix is acquired and the aircraft is still disarmed, INAV tries to read the ground elevation for the **home position** from the SD card. This deliberately happens on the ground so a bad card or read failure is caught before takeoff rather than mid-flight.
+While the aircraft is disarmed and has a valid GPS fix, INAV reads the ground elevation at the spot where it stands from the SD card, and follows the aircraft if it is moved. When you arm, the last such spot becomes the reference for the flight: it is the **take-off spot**, which need not be where the first GPS fix came in. This deliberately happens on the ground so a bad card or read failure is caught before takeoff rather than mid-flight.
 
-- If the home read **succeeds**, the altitude reference is set and terrain data starts displaying.
-- If the home read **fails** (missing home tile, read error, bad card), terrain data will not be shown for **any** position — even if tiles for the rest of your flight area are present — and the feature disables itself until the next reboot.
+INAV also compares that map elevation with the GPS altitude at the same spot and uses the **lower** of the two as the reference, so an error of the map at the take-off spot makes the terrain value read low rather than high. The GPS altitude counts only with a 3D fix and a vertical accuracy (EPV) under `inav_max_eph_epv` at arming; otherwise the map alone is used.
+
+- If the take-off read **succeeds**, the altitude reference is set and terrain data starts displaying.
+- If the take-off read **fails** (missing tile, read error, bad card), terrain data will not be shown for **any** position — even if tiles for the rest of your flight area are present — and the feature disables itself until the next reboot.
 
 ### How Grid Loading Works
 
-Elevation data is split into **one-degree latitude/longitude tiles**, each named after its south-west corner. The home tile is loaded first to set the reference; after arming, INAV continues reading new tiles from the SD card as the aircraft moves into map areas that were not already loaded.
+Elevation data is split into **one-degree latitude/longitude tiles**, each named after its south-west corner. The tile under the aircraft is loaded first to set the reference; after arming, INAV continues reading new tiles from the SD card as the aircraft moves into map areas that were not already loaded.
 
 {/* Section 3 grid diagram — lat/lon grid, tiles named N47E014-style, home tile highlighted */}
 ![A latitude/longitude grid overlaid on a map, with tiles named in the N47E014.TER style and the home-position tile highlighted](/img/features-adv/terrain-tile-grid.svg)
 
 Two rules follow from this:
 
-- **The home tile is mandatory** — without it, the reference is never set and nothing is displayed.
-- **In-flight loading only happens if the pre-arm check passed.** If you armed before the home read succeeded, INAV performs no SD card reads in flight (to avoid access latency while airborne).
+- **The take-off tile is mandatory** — the tile covering the spot where you arm. Without it, the reference is never set and nothing is displayed.
+- **In-flight loading waits for the reference.** If you armed before the take-off read succeeded, INAV reads only the take-off spot until that succeeds, then loads tiles as usual. If you armed without a GPS fix, it performs no SD card reads in that flight.
 
 ### Self-Disabling
 
@@ -151,7 +153,7 @@ Any SD card read failure — during the pre-arm check or in flight — automatic
 - Verify `terrain_enabled = ON` is set and saved (`set terrain_enabled = ON` → `save` → reboot).
 - Confirm the SD card is mounted — check `status` in the CLI for SD card state.
 - Confirm a valid GPS fix is present; terrain data loads only **after** the first valid fix, and the first read may take a few seconds.
-- Check that the `.TER` file covering your **home position** exists on the card.
+- Check that the `.TER` file covering the **spot where you arm** exists on the card.
 - If a physical rangefinder is fitted, the "Rangefinder distance" element never shows the terrain value — use the dedicated "Terrain AGL" element to see it.
 
 **Feature disables itself mid-flight:**
@@ -163,7 +165,7 @@ Any SD card read failure — during the pre-arm check or in flight — automatic
 - Remember the value is altitude **above terrain at the current GPS position**, not distance to the nearest object below the aircraft.
 
 **Terrain data was not loaded before arming:**
-- If you arm before the home-position read has succeeded, INAV attempts no SD card reads for the rest of that flight. Disarm, wait for the OSD value to appear, then arm.
+- If you arm before the take-off read has succeeded, INAV reads nothing but the take-off spot until that read succeeds, and nothing at all if it had no GPS fix when you armed. Disarm, wait for the OSD value to appear, then arm.
 
 ## Related Documentation
 
