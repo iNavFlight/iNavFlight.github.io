@@ -1,594 +1,470 @@
 ---
-title: INAV 9 Release Notes
+title: INAV 10 Release Notes
 sidebar_position: 2
 ---
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
-![INAV 9.0.0](/img/inav_banner.png)
+![INAV 10.0.0](/img/inav_banner.png)
 
 <Tabs>
 
-<TabItem value="9.1.0" label="9.1.0" default>
+<TabItem value="10.0.0" label="10.0.0" default>
 
-# Welcome to INAV 9.1.0
+# Welcome to INAV 10.0.0
 
-Please carefully read all of this document for the best possible experience and safety.
+## Known Issues in 10.0.0
 
-## Known Issues in 9.1.0
-
-- Attempts have been made to test as many changes as possible under different conditions. But if you do find any issues, please visit [INAV Github](https://github.com/iNavFlight/inav/issues) to see if the matter has already been raised. If not, then open a [new issue](https://github.com/iNavFlight/inav/issues/new/choose) report.
+* Attempts have been made to test as many changes as possible under different conditions. But if you do find any issues, please visit [INAV Github](https://github.com/iNavFlight/inav/issues) to see if the matter has already been raised. If not, then open a [new issue](https://github.com/iNavFlight/inav/issues/new/choose) report.
 
 ## Upgrading from a previous release
 
-## Upgrading from INAV 8.1 or 9.0.X versions
+:::tip
+INAV 10.0 Configurator has a settings update and migration tool on the `Firmware Flasher` page.
+Take a backup of your old settings, flash the firmware, then use the `Restore Config` button and it will migrate your settings.
+Alternatively, you can still upgrade from 9.1 to 10.0 the old way - by manually updating the settings.
+:::
 
-1. Download and install the new [INAV 9.1 Configurator](https://github.com/iNavFlight/inav-configurator/releases)
-2. Backup configuration with CLI `diff all` command or use the _Diff All_ and \_Save to file buttons.
-3. Flash [INAV 9.1](https://github.com/iNavFlight/inav/releases) **WITH** \_Full Chip Erase option enabled.
-4. Load your 9.0.2 `Diff` settings in to the CLI.
-5. Make a copy of your 9.0.2 `Diff` text file and rename it 9.1. Then edit it by removing any incompatible settings you see marked in RED in the CLI.
-6. Once done, in the CLI type in `Defaults` then save.
-7. Return to the CLI and load your edited INAV 9.1 `Diff` text file.
+1. Download and install the new [INAV 10.0 Configurator](https://github.com/iNavFlight/inav-configurator/releases)     
+2. Backup configuration with CLI `diff all` command or use the _Diff All_ and _Save to file_ buttons.     
+3. Flash [INAV 10.0](https://github.com/iNavFlight/inav/releases)  **WITH** _Full Chip Erase_ option enabled.    
+4. Load your 9.1 `Diff` settings in to the CLI.     
+5. Make a copy of your 9.1 `Diff` text file and rename it 10.0. Then edit it by removing any incompatible settings you see marked in RED in the CLI.      
+6. Once done, in the CLI type in `Defaults` then save.       
+7. Return to the CLI and load your edited INAV 10.0 `Diff` text file.   
 
-### Diff update tool
-
-Rather than steps 4 and 5 above. You can try this [diff update tool](https://mrd-rc.com/iNav/INAV-CLI-Update.php) . This is a work in progress. Currently it will try to update version 8 or later `diffs` to version 9 or later. Just paste your full `diff all` (not `dump`) in to the tool. Select the INAV version you're upgrading to. Then press the button. It will create a new `diff` for you and give you warnings about anything you should check.
-
-> [!Note]
-> INAV 9.1 Configurator also has a settings migration tool in the CLI for firmware upgrading and flashing. Please see the 9.1 configurator release for more details.
 
 ### Upgrading from older versions
+This is if you are updating from a much older versions of INAV.
+Please follow the instructions on [this](https://github.com/iNavFlight/inav/wiki/Upgrading-from-an-older-version-of-INAV-to-the-current-version) page.
 
-If you are updating from a much older versions of INAV. Please follow the instructions on [this](https://github.com/iNavFlight/inav/wiki/Upgrading-from-an-older-version-of-INAV-to-the-current-version) page.
 
-## Highlights
+## Highlights and New Features
 
-- INAV 9.1 is primarily a maintenance build. It contains many fixes and code cleanups. With the goal of making INAV even more dependable.
+### Terrain AGL altitude data
+This feature determines the model’s altitude above ground level using preloaded elevation map (terrain / SRTM data) stored on the SD logging card.
+Using the current GPS position, the flight controller identifies the corresponding point in the terrain map, calculates the ground elevation, and derives the altitude above the terrain. [PR Link](https://github.com/iNavFlight/inav/pull/11438)  
 
-### GNSS constellations and update rate handling
+[Terrain data setup](https://inavflight.github.io/docs/next/advanced-features/terrain) 
+  
+Terrain data files of your flight location can be converted by using the **Map generator tool** on the INAV 10 configurator home page.     
+[Map generator](https://inavflight.github.io/docs/next/inav-configurator/map-generator-tab)  
+ 
 
-Due to GNSS data processing losses than occur when `gps_ublox_nav_hz` is set higher. INAV now provides a more optimized update rate, depending on your hardware type (**M8**, **M9** or **M10**) and the number of concurrent constellations you have selected.
+### DroneCAN
+INAV now supports DroneCAN.
+DroneCAN is designed to reliably exchange data between a flight controller and peripheral devices by using a Controller Area Network (CAN) bus.
+By using a peer-to-peer network, every connected device (node) has a unique numeric identifier on the same bus.
+This can cut-down wiring weight and complexity as well as providing greater interference rejection on larger models with longer data cable runs.
+Setup can be performed in the _DroneCAN tab_ of the INAV 10 configurator.
 
-In general, **lower** UBLOX update rates will allow your GNSS module to provide better position accuracy when **more** constellations are selected. But there is also a trade-off. The update positions will becoming more broadly spread-out at higher flight speeds.  
-Changes can be made in the _Configurator GPS Tab_ to suit your hardware and flight requirements.
+Pull requests - [PR Link](https://github.com/iNavFlight/inav/pull/11527) - [PR Link](https://github.com/iNavFlight/inav/pull/11683) - [PR Link](https://github.com/iNavFlight/inav/pull/11688) 
 
-Read [PR](https://github.com/iNavFlight/inav/pull/11262) , [Issue](https://github.com/iNavFlight/inav/issues/11202#issue-3758761282) and [GNSS Ublox Update Rate](./05-core-features/gps.mdx#gnss-ublox-update-rate) for more information on the topic if required.
+[INAV docs](https://inavflight.github.io/docs/next/advanced-features/dronecan)  
+[DroneCAN](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/DroneCAN.md)  
+[DroneCAN driver](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/DroneCAN-Driver.md)
+ 
 
-### Multicopter set magless heading
+### VTOL Auto Transition
+INAV VTOL support has been improved to include automated transition.
+Which is based on Airspeed and a fallback timer.
+It also includes stabilization and lift control smoothing, to help provide a seamless transition.  
+Many other alteration have also been made to overcome previously known issues. [PR Link](https://github.com/iNavFlight/inav/pull/11553) 
 
-This allows pilots who choose to fly without a compass, to point the front of their MC or VTOL towards a known NORTH (0°) heading before takeoff; so you don't have to fly a short distance to acquire a GNSS course over ground heading before a navigation mode can be activated.
-Please read [Multicopter navigation without a compass](./05-core-features/compass.mdx#multicopter-navigation-without-a-compass) to gain a greater understanding of how to use this feature.
+Please take the time to read through these documents. 
+ 
+[INAV Docs](https://inavflight.github.io/docs/next/advanced-features/vtol)  
+[VTOL setup](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/VTOL.md)  
+[Mixer Profile](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/MixerProfile.md)      
+[Navigation handling](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/Navigation.md)     
 
-### Position estimator improvements
 
-Various changes have been made to improve multicopter position hold accuracy when the GNSS signal is poor or fluctuating. These changes have also added some small benefits to fixedwing navigation performance as well.
-However keep in mind, position estimation will now rely more on the accelerometer weight. This means you should always ensure your multicopter or VTOL is as free from propeller and motor vibrations as possible. Read [hardware vibration and filters](./03-getting-started/06-mr-gettingstarted.mdx#5-selecting-filters) for some useful setup tips.
+### Fixed wing Auto Speed mode  
+Fixedwing Auto Speed is a mode that allows your airplane to hold the flight speed you choose, in place of the thrust based cruise speed.  
+The speed source can either be Air speed or 3D Ground speed. [PR Link](https://github.com/iNavFlight/inav/pull/11595)  
 
-Relevant commits - [#11270 ](https://github.com/iNavFlight/inav/pull/11270) , [#11322](https://github.com/iNavFlight/inav/pull/11322) , [#11387](https://github.com/iNavFlight/inav/pull/11387)
+Details of setup and tuning can be found [here](https://github.com/iNavFlight/inav/wiki/Auto-Speed-Mode)
 
-> [!Warning]
-> If you have increased `nav_mc_pos_z_p` or `nav_mc_vel_z_p` multicopter altitude controller gains above their default values since INAV 7.1. It is advisable to lower those gains or re-tune them, to avoid possible throttle oscillations in navigation modes that control altitude. Specifically **WP**, **Cruise** and **RTH**.
->
-> **Poshold** is generally less affected in a fixed hover. But if it's used for forward flight, it too can be affected.
+
+### Terrain AGL Hold Mode
+Terrain AGL Hold works in the same way as fixedwing Cruise mode.
+But instead of holding a set altitude above launch, it follows the altitude of the terrain under the aircraft.
+It will cause the aircraft to climb or descend according to the topography of your flight location. [PR Link](https://github.com/iNavFlight/inav/pull/11785)
+This mode requires the _Terrain AGL altitude data_ of your flight region to be loaded onto the flight controllers SD logging card. 
+
+[Terrain AGL Hold](https://inavflight.github.io/docs/next/advanced-features/terrain-agl-hold)
+
+### Fixed wing predictive coordinated waypoint turns
+This change commences the turn based on the aircraft's coordinated-turn radius (speed and nav_fw_bank_angle).
+Each corner is constructed geometrically and flown as an explicit coordinated arc and a predictive roll-out, that provide more consistent turning and tracking precision.
+Loiter circles are held by the same steady law once established. [PR Link](https://github.com/iNavFlight/inav/pull/11812)    
+
+There has also been an improvement added to the way turn smoothing is handled. [PR Link](https://github.com/iNavFlight/inav/pull/11804)
+
+[INAV Docs - FW Waypoint turning](https://inavflight.github.io/docs/next/advanced-features/fixed-wing-waypoint-turns/)  
+[INAV Docs - Control smoothing](https://inavflight.github.io/docs/next/advanced-features/fixed-wing-control-smoothing/)  
+[Debugging](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/development/fw-turn-debugging.md)  
+
+### Improved Mavlink implementation and MSP changes
+INAV Mavlink implementation has now been improved.
+* RC override for MAVLink serial RX  
+* MSP-over-MAVLink tunnel  
+* Mission upload/download    
+* Guided navigation control  
+* Native MLRS receiver integration  
+
+For details see the links below.
+
+[Docs](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/Mavlink.md)  
+[INAV docs](https://inavflight.github.io/docs/next/advanced-features/mavlink)   
+[MSP messages reference](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/development/msp/README.md)  
+
+### OSD in-flight stick menu support
+The OSD command menu system can now be accessed while in-flight via a mode switch.
+This allows you to alter and tune setting using the sticks, while in a navigation flight mode that holds altitude. [PR Link](https://github.com/iNavFlight/inav-configurator/pull/2715)
+
+:::note
+This feature will NOT allow your changes to be permanently saved to eeprom while in flight.
+The model must land first.
+There are also many other checks to avoid possible loss of control while in the CMS.
+:::
+
+More information can be found here in the [INAV docs](https://inavflight.github.io/docs/next/advanced-features/in-flight-osd-menu)    
 
 ### OSD changes
+* Configurable OSD refresh rate. [PR link](https://github.com/iNavFlight/inav/pull/11206#issuecomment-4071708770)  
+* GNSS statistics OSD element to allow you see the signal strength or each satellite constellation. [PR Link](https://github.com/iNavFlight/inav/pull/11371)      
+* OSD custom elements 16-bit support now allows all 512 OSD symbols to be used with the Custom OSD feature. [PR Link](https://github.com/iNavFlight/inav/pull/11608)
 
-- The handling of the OSD STATS after disarming has been improved. CRSF RX data is now being displayed. As well as the `Saving Setting` and `Disarmed by` advisories are again working correctly on HD. [link](https://github.com/iNavFlight/inav/pull/11506)
-- System message updates and improvements have been added for Surface mode and Geozones. [link](https://github.com/iNavFlight/inav/pull/11425)
-- Simplification of the OSD [Multifunction](./05-core-features/flight-modes-standard.mdx#multi-function) mode tools operation. With the addition of battery Voltage and Capacity, Pitot failure and Compass calibration.
-- If multicopter compass deviation occurs (toilet bowling) in Poshold, a system message warning is displayed until the mode is cancelled. [link](https://github.com/iNavFlight/inav/pull/10854)
 
-### Other changes
+## Other Features and Changes 
+* ADSB select the most dangerous vehicle. [CPA mode](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/ADSB.md#ads-b-warning-and-alert-messages-cpa-mode-off) - [PR Link](https://github.com/iNavFlight/inav/pull/11346)  
+* PINIO add PWM duty control and unify output mode handling. [PINIO](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/PINIO%20PWM.md) - 
+[Joystick](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/OSD%20Joystick.md) -   [PR Link](https://github.com/iNavFlight/inav/pull/11375)      
+* Various changes made to the wind estimator and virtual pitot to improve accuracy. [PR link](https://github.com/iNavFlight/inav/pull/11614) - [PR Link](https://github.com/iNavFlight/inav/pull/11668) - [PR Link](https://github.com/iNavFlight/inav/pull/11646) - [PR Link](https://github.com/iNavFlight/inav/pull/11740)
+* Fixedwing waypoint speed is now definable on each waypoint leg using Auto Speed. [WP P1 P2](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/Navigation.md#cli-command-wp-to-manage-waypoints) - [PR Link](https://github.com/iNavFlight/inav/pull/11757) 
+* Automatic compass mounting-orientation detection during calibration - [PR Link](https://github.com/iNavFlight/inav/pull/11708)
+* Spektrum Smart ESC (SRXL2) motor output. [PR :ink](https://github.com/iNavFlight/inav/pull/11947)
 
-- Adds I-term stability detection for fixedwing servo autotrim. [link](https://github.com/iNavFlight/inav/pull/11215)
-- Add Loiter to LED control mode. [link](https://github.com/iNavFlight/inav/pull/11374)
-- Reduce subsequent altitude error if multicopter is armed with a poor satellite fix. [link](https://github.com/iNavFlight/inav/pull/11355)
-- Support for SSD1315 OLED display.[link](https://github.com/iNavFlight/inav/pull/10959)
 
-### Prominent bug fixes
+## Fixes
+* Fix ESC passthrough for Bluejay/AM32 ESCs
+* Fix telemetry_hott_unittest link failure from new GPS-mode display 
+* Fix silent motor/servo outputs from shared advanced-timer DMA request
+* Scale the gyro calibration movement threshold with sensitivity. [PR-link](https://github.com/iNavFlight/inav/pull/11905)
+* Fix IST8310 and IST3808 compass calibration
+* **Many more issues have been addressed in the later 10.0 release candidates. Please see the contribution [pull requests](https://github.com/iNavFlight/inav/wiki/10.0-Release-Notes#rc2-fixes-and-changes) in the lower part of these notes for more details.**
 
-- Fix a safety issue with reversed throttle servos. [link](https://github.com/iNavFlight/inav/pull/11318)
-- Fix **4 in 1** ESC random [spin-up](https://github.com/iNavFlight/inav/issues/10913#issuecomment-3368726168) of motor 1 after disarming, when using `BLheli_32` - 32.9 firmware and earlier. [link](https://github.com/iNavFlight/inav/pull/11260)
-- Fix RTH Trackback to prevent the flight controller locking up in some instances. [link](https://github.com/iNavFlight/inav/pull/11393)
-- Inhibits landing detection when Surface mode active unless AGL altitude Trusted and below 50cm. [link](https://github.com/iNavFlight/inav/pull/11425)
-- Timeout guards for SD card SPI and SDIO drivers when using problematic SD cards. [link](https://github.com/iNavFlight/inav/pull/11321)
-- Fix CRSF airspeed, rpm, and temperature telemetry from corrupting the data stream. [link](https://github.com/iNavFlight/inav/pull/11189)
-- Althold manual climb rate fix. Now allows the climb rate to correctly meet the target setpoint. [link](https://github.com/iNavFlight/inav/pull/11359)
-- Fix UBLOX polling block to improve accuracy. [link](https://github.com/iNavFlight/inav/pull/11332)
-- Better handling of virtual pitot if GPS hardware failure occurs. [link](https://github.com/iNavFlight/inav/pull/11441)
-- Fix AT32F43x LED toggle logic using correct register operations. [link](https://github.com/iNavFlight/inav/pull/11228)
-- Prevents overflow in blackbox acceleration and vibration fields. [link](https://github.com/iNavFlight/inav/pull/11447)
-- Reduce MSP over telemetry pass-through congestion. [link](https://github.com/iNavFlight/inav/pull/11481)
-- Prevents permanently blocking multi-frame MSP request assembly. [link](https://github.com/iNavFlight/inav/pull/11478)
 
-### Sensor addition
+## Programming Tab Framework Additions
 
-ICM45686 IMU support
-MS5525DSO digital airspeed sensor
+| Name | Description | 
+| ---- |    ------   | 
+| ACOS  | Computes ACOS of (Operand A / Operand B) using the fast approximation. If Operand B is 0, 1000 is used. Input is clamped to [-1, 1] and the result is returned in degrees |
+| ASIN  | Computes ASIN of (Operand A / Operand B) using the fast approximation. If Operand B is 0, 1000 is used. Input is clamped to [-1, 1] and the result is returned in degree  |
+| ATAN2 | Computes ATAN2 using Operand A as Y and Operand B as X with the fast approximation. Returns a signed angle in degrees in (-180, 180  |
+| DISABLE_AUTOSPEED_AIRSPEED | Boolean 0 / 1 allows the 3D ground speed source to be used in place of the airspeed source|
+| PINIO PWM | `Operand A` = duty cycle (0-100). `Operand B` = channel (0 for LED strip idle level, 1-4 for PINIO channels |
+| Set Altitude Target | Sets the navigation altitude target. Operand A selects the altitude datum and Operand B supplies the target altitude in centimetres|
+| Activate RTH | While armed, activates normal return-to-home mode through the same mode selector path as RC RTH. Returns true when RTH mode is accepted|
+| Activate Landing | While armed with usable navigation estimates, commands a normal landing at the current position through the waypoint LAND path. This is not emergency landing |
 
-### Flash storage support
 
-XT25F128F
-MX35LF2G
+## New Settings
 
-### New targets
+| Name | Description |
+| ---- | ------ |
+| `crsf_use_legacy_baro_packet` | Sends altitude about start point in GPS telemetry packet. If `OFF`, GPS has ASL altitude  |
+| `osd_adsb_calculation_use_cpa`| Use Closest Point of Approach method for ADS-B traffic distance and collision risk calculation instead of instantaneous distance |
+| `osd_joystick_pinio_channel` | PINIO channel index (0-3) for the camera OSD control pin |
+| `osd_framerate_hz` | Target refresh rate for OSD elements in Hz. Each element is redrawn at approximately this rate  |
+| `terrain_enabled`  |  Enables the use of altitude terrain data from the SD card |
+| `terrain_nav_min_agl` | Minimum held height above ground for Terrain AGL Hold [cm]. Engaging below it commands a gentle climb that levels off about 10 m above the floor |
+| `terrain_nav_lookahead` | Terrain AGL Hold checks terrain up to this distance ahead along the flight path and climbs early for rising ground [m]. 0 disables the lookahead |
+| `mixer_vtol_manualswitch_autotransition_controller` | Starts one automatic VTOL transition each time the switch moves from OFF to ON  |
+| `mixer_vtol_transition_airspeed_timeout_ms`  | Maximum wait time [ms] for the required airspeed during an airspeed-controlled transition  | 
+| `mixer_vtol_transition_dynamic_mixer`   |  Turns on smooth VTOL transition power and control scaling   |
+| `mixer_vtol_transition_scale_ramp_time_ms` |  Controls time-based smooth VTOL motor, power, and transition-servo movement |
+| `nav_vtol_mission_transition_min_altitude_cm`  | Do not start a mission-requested VTOL transition below this altitude  |
+| `nav_vtol_mission_transition_user_action`  |  Chooses which waypoint USER flag (`USER1`..`USER4`) tells INAV which flight mode to use at each navigable waypoint  | 
+| `nav_vtol_transition_fail_action_fw_to_mc`  |  What INAV should do if FW->MC transition fails |
+| `nav_vtol_transition_fail_action_mc_to_fw` | What INAV should do if MC->FW transition still fails after the final attemp |
+| `nav_vtol_transition_retry_on_airspeed_timeout` |  If ON, INAV gets one extra MC->FW attempt after an airspeed timeout during mission or RTH |
+| `vtol_autotransition_always` | When enabled, an armed manual VTOL profile switch between a multicopter-like profile and a fixed-wing profile starts the auto-transition controller instead of switching profiles directly  |
+| `vtol_fw_to_mc_auto_switch_airspeed_cm_s` |  Extra low-speed fixed-wing safety fallback |
+| `vtol_mc_protection_mode` | Enables extra protection for VTOL aircraft while the active mixer profile is multicopter-like and another mixer profile is fixed-wing  |  
+| `vtol_mc_thr_reserve_percent` | Throttle range percentage reserved on both low and high side for VTOL MC attitude authority while navigation/altitude control owns throttle |
+| `vtol_transition_fw_authority_min_percent`| Lowest fixed-wing stabilisation used during transition, in percent. In MC->FW, fixed-wing stabilisation starts from this value and rises to full strength as the transition progresses |
+| `vtol_transition_lift_min_percent` | Lowest lift motor base throttle used during transition, in percent. This scales the throttle/lift component of MC lift motors, not their roll/pitch/yaw stabilisation correction |
+| `vtol_transition_mc_authority_min_percent` | Lowest multicopter stabilisation authority used during transition, in percent |
+| `vtol_transition_to_fw_min_airspeed_cm_s`  | Minimum airspeed needed before MC->FW transition is considered complete while a usable transition airspeed source is available |
+| `vtol_transition_to_mc_max_airspeed_cm_s` |  When slowing down from FW to MC, the transition is considered complete once airspeed remains at this value or lower for the internal 300 ms confirmation while a usable transition airspeed source is available.|
+| `fw_throttle_rate_limiter` | Minimum time allowed for throttle to increase from minimum to maximum throttle (1000 to 2000us) |
+| `ledstrip_rainbow_delta_deg` | Hue offset in degrees between adjacent LEDs carrying the rainbow overlay |
+| `ledstrip_rainbow_sweep_rate` | Rainbow overlay sweep rate. Higher values sweep faster. 0 freezes the rainbow |
+| `nav_cruise_lock_on_level` | When ON the COURSE HOLD/CRUISE course is locked only once the aircraft has rolled out level after a heading adjustment |
+| `nav_fw_turn_ff_gain` | Turn coordination feed-forward gain [%]. Feeds the geometrically required bank for the current turn radius forward to the roll controller so the PID only trims the residual |
+| `nav_fw_wp_turn_control_ease` | Unmodelled roll-response lag (servo + airframe inertia) added to the computed roll-in/out ease time [ms] for coordinated WP turns |
+| `nav_fw_wp_turn_max_lead_time` | COORD_FLYBY only. Cap on how early a turn may start before the waypoint [ms]. The required lead time grows with speed and turn angle (up to ~10 s for fast models in sharp corners); a too-low cap forces late turn-ins and overshoot|
+| `nav_fw_wp_turn_mode` | How the aircraft turns at waypoints during FW WP missions |
+| `fw_auto_speed_channel` | Channel number used to set desired Auto Speed demand value. Defaults to throttle channel 4 |
+| `fw_auto_speed_level_min_thr` | Minimum throttle for LEVEL flight in auto speed mode when using ground speed as speed reference |
+| `fw_auto_speed_max_speed` | Maximum allowed speed demand for Auto Speed mode |
+| `fw_auto_speed_min_speed` | Minimum allowed speed demand for Auto Speed mode  |
+| `fw_auto_speed_thr_smoothing` | Changes how smoothly the throttle responds in Auto Speed mode |
+| `nav_fw_auto_speed_p` | P gain of auto speed PID controller |
+| `nav_fw_auto_speed_i` | I gain of auto speed PID controller |
+| `nav_fw_auto_speed_d` | D gain of auto speed PID controller |
+| `esc_srxl2_reverse_channel`| For an SRXL2 Smart ESC, the 1-based auxiliary channel its "Thrust Rev." setting selects to arm reverse |
+| `esc_srxl2_telemetry` | Read ESC telemetry off the SRXL2 link. Only applies when motor_pwm_protocol is SRXL2, where telemetry shares the throttle wire and so cannot be turned off by leaving a port unassigned as it would be for a conventional ESC|
+| `esc_srxl2_telemetry_rate` | How often ESC telemetry arrives from an SRXL2 Smart ESC, in readings per second |
 
-- AIKONF4V2
-- BLADE_F4
-- BLUEBERRYH743
-- BLUEBERRYF405
-- Brahma H7
-- FlyDragon Pro
-- FLYWOOF405HD
-- FLYWOOF405PRO
-- FRSKYF405
-- HAKRCH743
-- NEXUS (original)
-- PAURCF405V2
-- SDMODELH7V2
-- SimplyFly H7
-- TBS_LUCID_H7_OEM
-- TBS_LUCID_H7_V3
+
+### For reference : All INAV settings can be found [here](https://github.com/iNavFlight/inav/blob/maintenance-10.x/docs/Settings.md).
+
+## Removed Settings
+
+| Name | Description |
+| ---- |   ------    |
+|`frsky_use_legacy_gps_mode_sensor_ids` | Old  |
+|`led_pin_pwm_mode` | Replaced / Upgraded|
+|`nav_fw_wp_turn_smoothing` | Replaced / Upgraded |
+
+
+## Hardware and Sensor Additions
+* LSM6DXX - IMU driver    
+* LSM6DS320x - IMU driver    
+* ICM40609D - IMU driver    
+* LIS2MDL - magnetometer    
+* INA226 - battery meter    
+* BY25Q64 - flash chip
+
+
+## New Targets  
+* ALEXF722V3
+* DAKEFPVF405WING 
+* HGLRCF722LITE     
+* HUMMINGBIRD_FC305_H7  
+* ORBITH743v2    
+* SYNERDUINOH7
+* SYNERDUINOH7A
+* SYNERDUINOSTM_F405
+* SYNERDUINOSTM_F405A
+* ZEEZF72020V3 (SPI flash)
+* ZEEZF73030V3 (SD card)
+* RP2350_PICO  - [Info](https://github.com/iNavFlight/inav/tree/maintenance-10.x/docs/boards/RP2350_PICO.md) - [PR Link](https://github.com/iNavFlight/inav/pull/11854)
+
 
 :::tip
-> Manufacturers. You can be alerted of changes that may affect your products by subscribing to the `#technical-changes` channel on the [INAV Discord Server](https://discord.com/channels/791437907478577172/1454733421048893605)
+> Manufacturers: You can be alerted of changes that may affect your products by subscribing to the `#technical-changes` channel on the [INAV Discord Server](https://discord.com/channels/791437907478577172/1454733421048893605)
 :::
 
 ## What's Changed - Pull Requests
+**A big thanks to everyone who has contributed to INAV 10.0.**
+**And a special thanks to the project collaborators.**
 
-**A big thanks to everyone who has contributed to INAV 9.1. And a special thanks to the project collaborators.**
+* Remove old modes and GNSS sensors from SmartPort telemetry by @MrD-RC in [10362](https://github.com/iNavFlight/inav/pull/10362)
+* CRSF Baro Altitude and Vario, AirSpeed (fixed conflicts from #11100) by @sensei-hacker in [11168](https://github.com/iNavFlight/inav/pull/111680)
+* Add arc functions to ipf by @xznhj8129 in [11179](https://github.com/iNavFlight/inav/pull/11179)
+* Configurable OSD refresh rate by @hntirgeam in [11206](https://github.com/iNavFlight/inav/pull/11206)
+* MSP sync with IPF + poshold local targets by @xznhj8129 in [11230](https://github.com/iNavFlight/inav/pull/11230)
+* Add support for dronecan and initial GPS driver by @daijoubu in [11313](https://github.com/iNavFlight/inav/pull/11313)
+* MSP spec versioning by @xznhj8129 in [11343](https://github.com/iNavFlight/inav/pull/11343)
+* Blackbox - remove unused setting by @error414 in [11236](https://github.com/iNavFlight/inav/pull/11236)
+* ADSB selected the most dangerous vehicle by CPA calculation by @error414 in [11346](https://github.com/iNavFlight/inav/pull/11346)
+* Add extra GPS satellite statistics OSD widget by @tipoman9 in [11371](https://github.com/iNavFlight/inav/pull/11371)
+* PINIO: add PWM duty control and unify output mode handling by @sensei-hacker in [11375](https://github.com/iNavFlight/inav/pull/11375)
+* Add CRSF sensor input on dedicated UART by @sensei-hacker in [11379](https://github.com/iNavFlight/inav/pull/11379)
+* Eliminates: 1 function call + internal state check per gyro sample by @DzikuVx in [11398](https://github.com/iNavFlight/inav/pull/11398)
+* Disable SIM telemetry for F722 targets due to lack of FLASH memory by @DzikuVx in [11399](https://github.com/iNavFlight/inav/pull/11399)
+* feature/inav terrain AGL by @error414 in [11438](https://github.com/iNavFlight/inav/pull/11438)
+* Minor PID controller improvement: use cache millis instead of calling by @DzikuVx in [11439](https://github.com/iNavFlight/inav/pull/11439)
+* flight/pid: add D-term pre-differentiation LPF (dterm_lpf2_hz) by @19379353560 in [11464](https://github.com/iNavFlight/inav/pull/11464)
+* SET_ALT fixes and tightening by @xznhj8129 in [11491](https://github.com/iNavFlight/inav/pull/11491)
+* Update STM32F7xx HAL to v1.3.3 by @daijoubu in [11514](https://github.com/iNavFlight/inav/pull/11514)
+* Remove STM32F4 HAL as it is not used in the project by @daijoubu in [11523](https://github.com/iNavFlight/inav/pull/11523)
+* Add new target DAKEFPVF405WING by @engineer-dakefpv in [11525](https://github.com/iNavFlight/inav/pull/11525)
+* DroneCAN: Add node table, CLI status, and MSP2 node query commands by @daijoubu in [11527](https://github.com/iNavFlight/inav/pull/11527)
+* telemetry: guard CRSF ESC RPM/temp against stale data by @sensei-hacker in [11536](https://github.com/iNavFlight/inav/pull/11536)
+* Implement auto vtol smooth transition state by @mart1npetroff in [11553](https://github.com/iNavFlight/inav/pull/11553)
+* Output assignment: firmware-authoritative MSP2 READ/QUERY API by @sensei-hacker in [11564](https://github.com/iNavFlight/inav/pull/11564)
+* PT1 low pass filter clean up + fixes by @breadoven in [11571](https://github.com/iNavFlight/inav/pull/11571)
+* Fix CRSF 0x09 baro/vario unpack and duplicate airspeed function by @sensei-hacker in [11572](https://github.com/iNavFlight/inav/pull/11572)
+* refactor: simplify and reduce flash usage in osd.c and fc_msp.c via shared helpers by @sensei-hacker in [11573](https://github.com/iNavFlight/inav/pull/11573)
+* Update STM32H7xx HAL to v1.11.6 and CMSIS Device to v1.10.7 by @daijoubu in [11578](https://github.com/iNavFlight/inav/pull/11578)
+* chore: remove accidentally tracked build_hw/ directory by @daijoubu in [11583](https://github.com/iNavFlight/inav/pull/11583)
+* fix datatype of timerCount by @sensei-hacker in [11584](https://github.com/iNavFlight/inav/pull/11584)
+* Fixed wing Auto Speed Mode by @breadoven in [11595](https://github.com/iNavFlight/inav/pull/11595)
+* DroneCAN: Fix H7 FDCAN and F7 bxCAN driver configuration by @daijoubu in [11607](https://github.com/iNavFlight/inav/pull/11607)
+* OSD custom elements: add 16-bit icon support by @error414 in [11608](https://github.com/iNavFlight/inav/pull/11608)
+* MSP: Add MSP2_INAV_WIND (0x2231) to expose wind estimator by @MartinovEm in [11611](https://github.com/iNavFlight/inav/pull/11611)
+* Improved wind estimator validity check by @breadoven in [11614](https://github.com/iNavFlight/inav/pull/11614)
+* Add common 3D speed by @breadoven in [11628](https://github.com/iNavFlight/inav/pull/11628)
+* AEDROXH7: fix LED strip DMA conflict with motor outputs by @sensei-hacker in [11630](https://github.com/iNavFlight/inav/pull/11630)
+* targets: add commented CAN bus pins to 7 H7 targets by @daijoubu in [11631](https://github.com/iNavFlight/inav/pull/11631)
+* Improved virtual pitot calculation method by @breadoven in [11646](https://github.com/iNavFlight/inav/pull/11646)
+* MAG: add LIS2MDL support by @bkleiner in [11655](https://github.com/iNavFlight/inav/pull/11655)
+* Add INA226 battery meter support by @FlyingRC-Official in [11656](https://github.com/iNavFlight/inav/pull/11656)
+* Add per-index ADS-B vehicle MSP commands (MSP2_ADSB_VEHICLE + MSP2_ADSB_VEHICLE_COUNT) by @MartinovEm in [11663](https://github.com/iNavFlight/inav/pull/11663)
+* Fixed wing throttle rate limiter by @breadoven in [11664](https://github.com/iNavFlight/inav/pull/11664)
+* Append guidance course (navDesiredHeading) to MSP_NAV_STATUS by @MartinovEm in [11665](https://github.com/iNavFlight/inav/pull/11665)
+* Virtual pitot refactor + other pitot improvements by @breadoven in [11668](https://github.com/iNavFlight/inav/pull/11668)
+* Add BUZZER as a runtime-assignable timer output mode by @sensei-hacker in [11675](https://github.com/iNavFlight/inav/pull/11675)
+* Auto-clean stale pr-test-builds releases by @sensei-hacker in [11678](https://github.com/iNavFlight/inav/pull/11678)
+* Fix build-SITL-Mac VLA-folding-constant error in log.c by @sensei-hacker in [11679](https://github.com/iNavFlight/inav/pull/11679)
+* feat(dronecan): add Dynamic Node Allocation (DNA) server by @daijoubu in [11688](https://github.com/iNavFlight/inav/pull/11688)
+* Fix BEEPER timer sibling pad mislabeling and expose them as PINIO by @sensei-hacker in [11686](https://github.com/iNavFlight/inav/pull/11686)
+* feat(dronecan): on-demand GetNodeInfo, GetSet, ExecuteOpcode, RestartNode via async slot by @daijoubu in [11683](https://github.com/iNavFlight/inav/pull/11683)
+* Add ORBITH743v2 target by @orbittechnologyx in [11701](https://github.com/iNavFlight/inav/pull/11701)
+* Fix STM32H7 DMA stream collisions on 5 targets by @sensei-hacker in [11705](https://github.com/iNavFlight/inav/pull/11706)
+* Automatic compass mounting-orientation detection during calibration by @sensei-hacker in [11708](https://github.com/iNavFlight/inav/pull/11708)
+* SITL & X-Plane simulation fixes by @xznhj8129 in [11712](https://github.com/iNavFlight/inav/pull/11712)
+* Regenerate MAVLink headers with the STorM32 dialect by @xznhj8129 in [11713](https://github.com/iNavFlight/inav/pull/11713)
+* Split MAVLink telemetry into modules with multi-port runtime by @xznhj8129 in [11714](https://github.com/iNavFlight/inav/pull/11714)
+* MAVLink stream control, protocol replies, and telemetry detail by @xznhj8129 in [11715](https://github.com/iNavFlight/inav/pull/11715)
+* MAVLink mission transfer state machine by @xznhj8129 in [11716](https://github.com/iNavFlight/inav/pull/11716)
+* MAVLink and MSP command-control parity by @xznhj8129 in [11717](https://github.com/iNavFlight/inav/pull/11717)
+* MSP-over-MAVLink tunnel by @xznhj8129 in [11718](https://github.com/iNavFlight/inav/pull/11718)
+* dronecan: log cumulative bus-off count to blackbox slow frame by @daijoubu [11729](https://github.com/iNavFlight/inav/pull/11729)
+* Add developer docs: settings/PG system, Betaflight-target porting rules, timer-mux pattern by @sensei-hacker in [11730](https://github.com/iNavFlight/inav/pull/11730)
+* MAVLink: refine reconnect STATUSTEXT (per-peer tracking, snapshot rate limit) by @xznhj8129 in [11731](https://github.com/iNavFlight/inav/pull/11731)
+* Add debugging developer docs: AT32 recovery, bootlog, USB MSC, GCC preprocessing by @sensei-hacker in [11733](https://github.com/iNavFlight/inav/pull/11733)
+* docs: add MSP message routing architecture reference by @sense-hacker in [11734](https://github.com/iNavFlight/inav/pull/11734)
+* docs: add target-development reference docs by @sensei-hacker in [11736](https://github.com/iNavFlight/inav/pull/11736)
+* docs: fixed-wing pitch-to-throttle tuning guides by @sensei-hacker in [11737](https://github.com/iNavFlight/inav/pull/11737)
+* Fix broken SITL build: unbalanced #if SITL_BUILD in taskSystem() (merge #11727 artifact) by @xznhj8129 in [11738](https://github.com/iNavFlight/inav/pull/11738)
+* Fix NAV_MAX_WAYPOINTS redefinition breaking FISHDRONEF4 build by @sensei-hacker in [11739](https://github.com/iNavFlight/inav/pull/11739)
+* Improve wind estimator validity reliability by @breadoven in [11740](https://github.com/iNavFlight/inav/pull/11740)
+* docs: PID-to-servo computation and build system references by @sensei-hacker in [11741](https://github.com/iNavFlight/inav/pull/11741)
+* docs: fix master-branch merge-flow error in Development.md, add git workflow guidance by @sensei-hacker in [11742](https://github.com/iNavFlight/inav/pull/11742)
+* DAKEFPVF722: add LSM6DXX IMU support by @tviktinho in [11743](https://github.com/iNavFlight/inav/pull/11743)
+* docs: rename AGENT.md to AGENTS.md, fix stale/inaccurate content by @sensei-hacker in [11745](https://github.com/iNavFlight/inav/pull/11745)
+* Fix macro redefinition and unit test failures caused by shared platform.h leak by @sensei-hacker in [11746](https://github.com/iNavFlight/inav/pull/11746)
+* Dakefpvh743xx add lsm6 dxx by @engineer-dakefpv in [11747](https://github.com/iNavFlight/inav/pull/11747)
+* Fix LED output mode falsely flagging sibling timer channels by @sensei-hacker in [11749](https://github.com/iNavFlight/inav/pull/11749)
+* bug fix and add jedec id by @somethingjustlike in [11753](https://github.com/iNavFlight/inav/pull/11753)
+* Add optional SDIO pin pull-ups by @LYNHQQ in [11754](https://github.com/iNavFlight/inav/pull/11754)
+* Add target HUMMINGBIRD_FC305_H7 by @YNHQQ  in [11755](https://github.com/iNavFlight/inav/pull/11755)
+* Enable Fixed Wing Auto Speed During Waypoint Mission by @breadoven in [11757](https://github.com/iNavFlight/inav/pull/11757)
+* Add HGLRC Specter F722 Lite target (HGLRCF722LITE) by @zafbangash in [11763](https://github.com/iNavFlight/inav/pull/11763)
+* Add ICM40609D IMU driver by @sensei-hacker in [11765](https://github.com/iNavFlight/inav/pull/11765)
+* Show RSSI dbm as negative number on OSD consistently by @RomanLut in [11769](https://github.com/iNavFlight/inav/pull/11769)
+* HoTT telemetry improvements by @Ralfde in [11766](https://github.com/iNavFlight/inav/pull/11766)
+* Update docs - softserial limit by @RomanLut in [11771](https://github.com/iNavFlight/inav/pull/11771)
+* CLI "showdefaults" fix by @breadoven in [11781](https://github.com/iNavFlight/inav/pull/11781)
+* Add in flight OSD menu mode via switch by @TheCryxh in [11782](https://github.com/iNavFlight/inav/pull/11782)
+* Terrain AGL Hold — terrain following for fixed wings by @MartinovEm in [11785](https://github.com/iNavFlight/inav/pull/11785)
+* FW nav: replace roll PT1 smoothing with a triggered S-curve (no steady-state lag) by @b14ckyy in [11804](https://github.com/iNavFlight/inav/pull/11804)
+* Bring size-diff baseline fixes to maintenance-10.x by @sensei-hacker in [11805](https://github.com/iNavFlight/inav/pull/11805)
+* Fix silent motor/servo outputs from shared advanced-timer DMA request lines on 29 targets by @sebsei-hacker in [11815](https://github.com/iNavFlight/inav/pull/11815)
+* Added configs for supporting LSM6DS320x on ORBITF435 by @orbittechnologyx in [11818](https://github.com/iNavFlight/inav/pull/11818)
+* Compile-time-enforced bounds for fixed-layout MSP SET handlers by @sensei-hacker in [11823](https://github.com/iNavFlight/inav/pull/11823)
+* Add sticky overrun tracking to sbuf_t for MSP variable-layout reads bt @sensei-hacker in [11824](https://github.com/iNavFlight/inav/pull/11824)
+* Fix: Remove static CRC table duplication in MAVLink helpers by @sensei-hacker in [11825](https://github.com/iNavFlight/inav/pull/11825)
+* Use Measurement For Fixed Wing Position PID D Term by @breadoven in [11831](https://github.com/iNavFlight/inav/pull/11831)
+* Terrain - update DOC file by @error414 in [11833](https://github.com/iNavFlight/inav/pull/11833)
+* Sweep MSP SET handlers to lenient dataSize gates (forward compat) by @sensei-hacker in [11838](https://github.com/iNavFlight/inav/pull/11838)
+* fix(f7): restore MSC by skipping double USB init in MSC boot; update USB device library to v2.11.3 by @sensei in [11843](https://github.com/iNavFlight/inav/pull/11843)
+* docs(msp): fix enum doc generator double-counting exclusive #ifdef branches by @sensei-hacker in [11844](https://github.com/iNavFlight/inav/pull/11844)
+* fix(ORBITH743v2): register ICM40609D under its own hardware type and slot by @sensei in [11845](https://github.com/iNavFlight/inav/pull/11845)
+* Terrain - dedicated OSD element by @error414 in [11846](https://github.com/iNavFlight/inav/pull/11846)
+* Auto-detect OLED controller type (SSD1306/SH1106/SH1107/SSD1309) by @sensei-hacker in [11849](https://github.com/iNavFlight/inav/pull/11849)
+* Virtual Pitot Fix by @breadoven in [11853](https://github.com/iNavFlight/inav/pull/11853)
+* New target: RP2350_PICO (Raspberry Pi Pico 2 / RP2350) — first RP2350 port of INAV by @sensei-hacker in [11854](https://github.com/iNavFlight/inav/pull/11854)
+* Fixed Wing Wind Estimator Fixes by @breadoven in [11855](https://github.com/iNavFlight/inav/pull/11855)
+* ci: publish .uf2 test builds (RP2350) alongside .hex in PR releases by @sensei-hacker in [11856](https://github.com/iNavFlight/inav/pull/11856)
+* Fix telemetry_hott_unittest link failure from new GPS-mode display code by @sensei-hacker in [11866](https://github.com/iNavFlight/inav/pull/11866)
+* Suppress -Waddress-of-packed-member warnings from vendored MAVLink headers by @sensei-hacker [11867](https://github.com/iNavFlight/inav/pull/11867)
+* Fix INVALID SETTING / arming block on 512 KB targets by @xznhj8129 in [11868](https://github.com/iNavFlight/inav/pull/11868)
+* Add support for Boya BY25Q64 by @LYNHQQ in [11881](https://github.com/iNavFlight/inav/pull/11881)
+* Fix Swap Roll & Yaw and invert overrides not applied to servos by @sensei-hacker in [11890](https://github.com/iNavFlight/inav/pull/11890)
+* docs: Terrain AGL Hold — spell out the RTH-behind-a-ridge risk and recommend nav_rth_alt_mode = MAX by @MartinovEm in [11889](https://github.com/iNavFlight/inav/pull/11889)
+* Fix ESC passthrough for Bluejay/AM32 ESCs (EFM8BB51x device detection) by @sensei-hacker in [11936](https://github.com/iNavFlight/inav/pull/11936)
+* Remove OSD Debug Field Duplicate Last Line by @breadoven in [11935](https://github.com/iNavFlight/inav/pull/11935)
+* request 2 Target for Synerduino boards by @synersignart in [11756](https://github.com/iNavFlight/inav/pull/11756)
+* Add LSM6DXX gyro support for DAKEFPVF722X8 by @sensei-hacker in [11949](https://github.com/iNavFlight/inav/pull/11949)
+* Report CI size-diff RAM delta per linker region, not combined bu @sensei-hacker in [11886](https://github.com/iNavFlight/inav/pull/11886)
+* FW nav: replace roll PT1 smoothing with a triggered S-curve (no steady-state lag) by @b14ckyy in [11804](https://github.com/iNavFlight/inav/pull/11804)
+* cms: fix menu stack overflow and other safety issues found after 11782 by @cabcrab in [11876](https://github.com/iNavFlight/inav/pull/11876)
+* Fix ADS-B stale calculated values when a slot is recycled by @sensei=hacker in [11839](https://github.com/iNavFlight/inav/pull/11839)
+* Fix spurious per-region size deltas when a target's regions are renamed by @sensei-hacker in [11948](https://github.com/iNavFlight/inav/pull/11948)
+* Fix mistyped target macros that silently disable features by @sensei-hacker in [11955](https://github.com/iNavFlight/inav/pull/11955)
+* Shrink WS2811/WS2812 LED strip DMA buffer with a chunked circular refill by @sensei-hacker in [11798](https://github.com/iNavFlight/inav/pull/11798)
+* Fix link failure on non-ADC targets from unconditional checkBatteryVoltageState() call by @sensei-hacker in [11865](https://github.com/iNavFlight/inav/pull/11865)
+* Fix inverted OSD vertical wind display; document earth-frame Z convention by @sensei-hacker in [11869](https://github.com/iNavFlight/inav/pull/11869)
+* MSP messages CI, update and improvements by @xznhj8129 in [11892](https://github.com/iNavFlight/inav/pull/11892)
+* SYNERDUINOH7/CMakeLists.txt: fix line ending by @sensei-hacker in [11966](https://github.com/iNavFlight/inav/pull/11966)
+* Kalman Filter NaN Fix by @breadoven in [11959](https://github.com/iNavFlight/inav/pull/11959)
+* UART-IRQ - UART F7/H7 - clear stale TC flag instead of calling HAL_UA bt @error414 in [11931](https://github.com/iNavFlight/inav/pull/11931)
+* Compass: add MAG debug mode for raw magnetometer logging by @ Raffi1202 in [11924](https://github.com/iNavFlight/inav/pull/11924)
+* Fix inverted OSD vertical wind display; document earth-frame Z convention by @sensei-hacker in [11869](https://github.com/iNavFlight/inav/pull/11869)
+* Fix the Parameter Group Version Check so it can run on pull requests by @Raffi1202 in [11885](https://github.com/iNavFlight/inav/pull/11885)
+* Describe what tpa_pitch_compensation and fw_d_level really do by @Raffi1202 in [11904](https://github.com/iNavFlight/inav/pull/11904)
+* Fix inverted tpa_pitch_compensation documentation and comment by @sensei-hacker in [11956](https://github.com/iNavFlight/inav/pull/11956)
+* Guard MSP2_SENSOR_* receivers against short payloads by @sensei-hacker in [11822](https://github.com/iNavFlight/inav/pull/11822)
+* Fix silent DSHOT loss on 11 F4/F7 targets from shared DMA request lines by @sensei-hacker in [11803](https://github.com/iNavFlight/inav/pull/11803)
+* Backport pr-test-builds cleanup to release/9.1; sweep oldest-first by @sensei-hacker in [11972](https://github.com/iNavFlight/inav/pull/11972)
+* Fix IST8310 compass torn reads by checking DRDY before reading by @sensei-hacker in [11974](https://github.com/iNavFlight/inav/pull/11974)
+* Fix IST8308 compass torn reads by checking DRDY before reading by @sensei-hacker in [11975](https://github.com/iNavFlight/inav/pull/11975)
+* rp2350: fix ws2811UpdateStrip signature mismatch with shared header by @sensei-hacker in [11976](https://github.com/iNavFlight/inav/pull/11976)
+* Fix the Parameter Group Version Check so it can run on pull requests (backport to release/9.1) by @sensei-hacker in [11951](https://github.com/iNavFlight/inav/pull/11951)
+* Stop listing two protocols that were removed in 2021 by @MrScothh in [11957](https://github.com/iNavFlight/inav/pull/11957)
+* Scale the gyro calibration movement threshold with sensitivity by @Raffi1202 in [11905](https://github.com/iNavFlight/inav/pull/11905)
+* Do not dereference the SD card metadata that may not be there by @MrScothh in [11964](https://github.com/iNavFlight/inav/pull/11964)
+* Mavlink Yaw and Landing fixes by @xznhj8129 in [11872](https://github.com/iNavFlight/inav/pull/11872)
+* Order the SD card DMA read completion against the cache invalidation by @Raffi1202 in [11903](https://github.com/iNavFlight/inav/pull/11903)
+* Spektrum Smart ESC (SRXL2) motor output by @MrScothh in [11947](https://github.com/iNavFlight/inav/pull/11947)
+* Fix DSHOT circular DMA by @error414 in [11970](https://github.com/iNavFlight/inav/pull/11970)
+* Fixed wing: predictive coordinated waypoint turns by @b14ckyy in [11812](https://github.com/iNavFlight/inav/pull/11812)
+* Experimental: Use fast_powf instead of powf for better performance in PID by @DzikuVx in [11408](https://github.com/iNavFlight/inav/pull/11408)
+* docs: record the Configurator 9.x - 10.0 settings migration profile by @b14ckyy in [11988](https://github.com/iNavFlight/inav/pull/11988)
+* LED Strip: add rainbow overlay by @HereComesWhitey in [11820](https://github.com/iNavFlight/inav/pull/11820)
+* cms: fix menu stack overflow and other safety issues found after 11782 by @cabcrab in [11876](https://github.com/iNavFlight/inav/pull/11876)
+* blackbox: optionally log the second gyro on dual-IMU boards by @MrScothh in [11933](https://github.com/iNavFlight/inav/pull/11933)
+* Remove OSD Debug Field Duplicate Last Line by @breadoven in [11935](https://github.com/iNavFlight/inav/pull/11935)
+* SYNERDUINOH7/CMakeLists.txt: fix line ending by @sensei-hacker in [11966](https://github.com/iNavFlight/inav/pull/11966)
+* Fix I2C3 SCL alternate function on AT32 PB13 by @ LYNHQQ in [11877](https://github.com/iNavFlight/inav/pull/11877)
+* Fixed wing: flash/RAM pass on the coordinated turn coordinator (behaviour-identical refactor) by @b14ckyy in [11996](https://github.com/iNavFlight/inav/pull/11996)
+* Split ZEEZF7V3 into ZEEZF72020V3 (SPI flash) and ZEEZF73030V3 (SD card) by @sensei_hacker in [12004](https://github.com/iNavFlight/inav/pull/12004)
 
-- New target: FlyDragon Pro by @ functionpointer in [#11126](https://github.com/iNavFlight/inav/pull/11126)
-- Set altitude target functionality by @xznhj8129 in [#11147](https://github.com/iNavFlight/inav/pull/11147)
-- add HAKRCH743 target by @HAKRC8899 in [#11182](https://github.com/iNavFlight/inav/pull/11182)
-- Fix CRSF airspeed, rpm, and temperature telemetry corruption by @sensei-hacker in [#11189](https://github.com/iNavFlight/inav/pull/11189)
-- MSP: Add minimum power index to MSP_VTX_CONFIG by @sensei-hacker in [#11190](https://github.com/iNavFlight/inav/pull/11190)
-- Reduce CPU overhead by rate-limiting updateArmingStatus() to 200 Hz by @sensei-hacker in [#11200](https://github.com/iNavFlight/inav/pull/11200)
-- Verify frame length when handling CRSF_FRAMETYPE_MSP_REQ/CRSF_FRAMETYPE_MSP_WRITE by @VoodooChild99 in [#11210](https://github.com/iNavFlight/inav/pull/11210)
-- Add I-term stability check to servo autotrim by @sensei-hacker in [#11215](https://github.com/iNavFlight/inav/pull/11215)
-- FIX AT32 LED blink BUG by @sunyanmeng963 in [#11228](https://github.com/iNavFlight/inav/pull/11228)
-- Add optional DFU mode parameter to MSP_REBOOT command by @sensei-hacker in [#11238](https://github.com/iNavFlight/inav/pull/11238)
-- Fix SPI register masking in busWriteBuf by @sensei-hacker in [#11242](https://github.com/iNavFlight/inav/pull/11242)
-- Added support for switchable 9v BEC for FLYWOOF405HD and FLYWOOF405PRO by @radekdomin in [#11251](https://github.com/iNavFlight/inav/pull/11251)
-- Passthrough, USB Improvements by @jlpoltrack in [#11256](https://github.com/iNavFlight/inav/pull/11256)
-- Add GPS hardware version to MSP and optimize defaults for M8/M9/M10 by @sensei-hacker in [#11262](https://github.com/iNavFlight/inav/pull/11262)
-- MSP Bind Message, CLI Command by @jlpoltrack in [#11267](https://github.com/iNavFlight/inav/pull/11267)
-- Position estimator position and velocity corrections fix by @breadoven in [#11270](https://github.com/iNavFlight/inav/pull/11270)
-- Add target BLUEBERRYH743 by @sunyanmeng963 in [#11279](https://github.com/iNavFlight/inav/pull/11279)
-- Add target BLUEBERRYF405 by @sunyanmeng963 in [#11280](https://github.com/iNavFlight/inav/pull/11280)
-- Rename profile commands to control_profile by @MrD-RC in [#11302](https://github.com/iNavFlight/inav/pull/11302)
-- Multifunction add battery voltage warnings by @breadoven in [#11308](https://github.com/iNavFlight/inav/pull/11308)
-- Comment 16 MSP commands as deprecated (for removal in INAV 10 or 11) by @sensei-hacker in [#11315](https://github.com/iNavFlight/inav/pull/11315)
-- Fix servo throttle mix outputting wrong position when disarmed by @sensei-hacker in [#11318](https://github.com/iNavFlight/inav/pull/11318)
-- Fix SD card busy-wait loops that can lock up flight controller by @sensei-hacker in [#11321](https://github.com/iNavFlight/inav/pull/11321)
-- Position estimator sensor correction refactor by @breadoven in [#11322](https://github.com/iNavFlight/inav/pull/11322)
-- New target: SDMODELH7V2 (STM32H743) by @sensei-hacker in [#11341](https://github.com/iNavFlight/inav/pull/11341)
-- Position estimator GPS origin altitude improvement for poor initial GPS epv by @breadoven in [#11355](https://github.com/iNavFlight/inav/pull/11355)
-- Multicopter althold altitude adjustment manual climb rate fix by @breadoven in [#11359](https://github.com/iNavFlight/inav/pull/11359)
-- New target: FRSKYF405 by @sensei-hacker in [#11366](https://github.com/iNavFlight/inav/pull/11366)
-- Position estimator corrections improvement and estimated velocity filtering by @breadoven in [#11387](https://github.com/iNavFlight/inav/pull/11387)
-- Trackback flight controller lock up fix by @breadoven in [#11393](https://github.com/iNavFlight/inav/pull/11393)
-- Add AGENT.md rules by @DzikuVx in [#11397](https://github.com/iNavFlight/inav/pull/11397)
-- Brahma H7 Support by @DzikuVx in [#11404](https://github.com/iNavFlight/inav/pull/11404)
-- SimplyFly H7 target by @DzikuVx in [#11413](https://github.com/iNavFlight/inav/pull/11413)
-- Virtual pitot fixes by @breadoven in [#11441](https://github.com/iNavFlight/inav/pull/11441)
-- Blackbox acceleration/vibration fixes by @breadoven in [#11447](https://github.com/iNavFlight/inav/pull/114470)
-- Fix MSP-over-telemetry multi-frame request assembly by @b14ckyy in [#11478](https://github.com/iNavFlight/inav/pull/11478)
-- Fix MSP_RESULT_NO_REPLY ignored in MSP-over-telemetry passthrough by @b14ckyy in [#11481](https://github.com/iNavFlight/inav/pull/11481)
-- MSP2_INAV_SET_AUX_RC (0x2230) — Bandwidth-efficient auxiliary RC channel updates by @b14ckyy in [#11482](https://github.com/iNavFlight/inav/pull/11482)
-- Docs: add Backup and Restore documentation for Configurator auto-backup by @b14ckyy in [#11494](https://github.com/iNavFlight/inav/pull/11494)
-- Add MSP2 link stats message + fix missing msp-set-wp-index-and-altitude by @xznhj8129 in [#11496](https://github.com/iNavFlight/inav/pull/11496)
-- target/FLYINGRCF4WINGMINI_NOT_RECOMMENDED: add LED strip support by @Leander-Vh in [#11501](https://github.com/iNavFlight/inav/pull/11501)
-- OSD stats fixes and code cleanup by @breadoven in [#11506](https://github.com/iNavFlight/inav/pull/11506)
-- Fix GPS capability poll blocking for 500ms every 5 seconds by @sensei-hacker in [#11332](https://github.com/iNavFlight/inav/pull/11332)
-- Power and Current Limiting fix and documentation by @sensei-hacker in [#11187](https://github.com/iNavFlight/inav/pull/11187)
-- Fix NEXUSX default IMU orientation by @sensei-hacker in [#11338](https://github.com/iNavFlight/inav/pull/11338)
-- docs: move NEXUSX board README to docs/boards by @sensei-hacker in [#11363](https://github.com/iNavFlight/inav/pull/11363)
-- NEW_HARDWARE_POLICY.md: Use Discord rather than email by @sensei-hacker in [#11333](https://github.com/iNavFlight/inav/pull/11333)
-- Remove legacy hdzero special case by @mmosca in [#10540](https://github.com/iNavFlight/inav/pull/10540)
-- CI: publish PR test builds to iNavFlight/pr-test-builds by @sensei-hacker in [#11381](https://github.com/iNavFlight/inav/pull/11381)
-- CI: fix YAML syntax error in pr-test-builds workflow by @sensei-hacker in [#11384](https://github.com/iNavFlight/inav/pull/11384)
-- Fix SPI GPIO alternate function assignment on STM32H7/F7 by @sensei-hacker in [#11389](https://github.com/iNavFlight/inav/pull/11389)
-- Fix USB VCP lockup on disconnect (issue #11348) by @sensei-hacker in [#11351](https://github.com/iNavFlight/inav/pull/11351)
-- Fix hard faults when handling large MSP responses over CRSF by @KeithCoreDumped in [#11369](https://github.com/iNavFlight/inav/pull/11369)
-- Add Loiter to LED control on mode flight by @john-Henrique in [#11374](https://github.com/iNavFlight/inav/pull/11374)
-- cmake/sitl: use CheckLinkerFlag instead of GCC version check for --no-warn-rwx-segments by @sensei-hacker in [#11383](https://github.com/iNavFlight/inav/pull/11383)
-- Use single-precision math to save ~17 KB of flash on F722 targets by @sensei-hacker in [#11402](https://github.com/iNavFlight/inav/pull/11402)
-- Master to maintenance-9 by @sensei-hacker in [#11406](https://github.com/iNavFlight/inav/pull/11406)
-- Bugfix: SDIO capacity shows incorrectly on F4 devices by @cluez0r in [#11347](https://github.com/iNavFlight/inav/pull/11347)
-- CI: build only affected target for single-target PRs by @sensei-hacker in [#11450](https://github.com/iNavFlight/inav/pull/11450)
-- added support of icm45686 sensor by @Yuri-Sharapov in [#11418](https://github.com/iNavFlight/inav/pull/11418)
-- fix lsm6dxx driver lack gyroAlign setting issue by @Ncerzzk in [#11367](https://github.com/iNavFlight/inav/pull/11367)
-- Fix bugs in ICM-45686 IMU driver (PR #11418) by @sensei-hacker in [#11455](https://github.com/iNavFlight/inav/pull/11455)
-- Add two new MSP2 commands for GCS-initiated flight control by @danarrib in [#11462](https://github.com/iNavFlight/inav/pull/11462)
-- Add NEXUS target for RadioMaster Nexus (Original) flight controller by @joshperry in [#11324](https://github.com/iNavFlight/inav/pull/11324)
-- imu: compute GPS 3D speed only on new GPS data by @sensei-hacker in [#11356](https://github.com/iNavFlight/inav/pull/11356)
-- optimize imuMahonyAHRSupdate() hot path (5 micro-opts) by @sensei-hacker in [#11358](https://github.com/iNavFlight/inav/pull/11358)
-- Add new target: PAURCF405V2 by @sensei-hacker in [#11497](https://github.com/iNavFlight/inav/pull/11497)
-- GPS: fix hwVersion field size from uint32_t to uint8_t by @sensei-hacker in [#11510](https://github.com/iNavFlight/inav/pull/11510)
-- Flash supports MX35LF2G model by @RunnyCow in [#11505](https://github.com/iNavFlight/inav/pull/11505)
-- BLUEBERRYF405: add missing PWM beeper timer entry for PB9 by @sensei-hacker in [#11531](https://github.com/iNavFlight/inav/pull/11531)
-- drivers: use NAND-standard opcodes for W25N register read/write by @sensei-hacker in [#11533](https://github.com/iNavFlight/inav/pull/11533)
-- lucid: add more baros, enable led strip, align gyro orientations by @bkleiner in [#11534](https://github.com/iNavFlight/inav/pull/11534)
-- Multifunction improvement by @breadoven in [#11543](https://github.com/iNavFlight/inav/pull/11543)
-- drivers: wait for DMA EN bit to clear before reconfiguring DShot DMA (F7/H7) by @sensei-hacker in [#11390](https://github.com/iNavFlight/inav/pull/11390)
-- pid/filter: FAST_CODE annotations and RC command caching by @sensei-hacker in [#11357](https://github.com/iNavFlight/inav/pull/11357)
-- Multifunction fixes by @breadoven in [#11549](https://github.com/iNavFlight/inav/pull/11549)
-- Allow yaw reset to north when disarmed - for multirotors with no compass by @breadoven in [#11529](https://github.com/iNavFlight/inav/pull/11529)
-- Multifunction refactor by @breadoven in [#11552](https://github.com/iNavFlight/inav/pull/11552)
-- osd: replace common tfp_sprintf patterns with direct formatting helpers by @sensei-hacker in [#11405](https://github.com/iNavFlight/inav/pull/11405)
-- OSD flight efficiency formatting fix by @breadoven in [#11556](https://github.com/iNavFlight/inav/pull/11556)
-- Add support for MS5525DSO digital airspeed sensor by @nventurino in [#11467](https://github.com/iNavFlight/inav/pull/11467)
-- added changes to max7456.c to add setting speed and removing spi_mod_0 flag with defines from target.h file by @DariaOrqa in [#11396](https://github.com/iNavFlight/inav/pull/11396)
-- Please test on FRSKYPILOT. Fix STM32F765xG linker scripts by @sensei-hacker in [#11391](https://github.com/iNavFlight/inav/pull/11391)
-- Fix HUMMINGBIRD FC305 baro by @LYNHQQ in [#11469](https://github.com/iNavFlight/inav/pull/11469)
-- Fix the issue where the default configuration parameters for the log by @yangbryant in [#11493](https://github.com/iNavFlight/inav/pull/11493)
-- fix: disable bootloader variants for targets without storage backend by @daijoubu in [#11522](https://github.com/iNavFlight/inav/pull/11522)
-- Needs testing: Issue #10830 Surface Mode Fixes by @breadoven in [#11425](https://github.com/iNavFlight/inav/pull/11425)
-- change BLUEBERRYH743 VBAT_SCALE_DEFAULT = 2100 by @sunyanmeng963 in [#11579](https://github.com/iNavFlight/inav/pull/11579)
-- docs: Document CMAKE_BUILD_TYPE=Release for production builds by @sensei-hacker in [#11249](https://github.com/iNavFlight/inav/pull/11249)
-- SSD1315 OLEDs also seem to work by @tonuonu in [#10959](https://github.com/iNavFlight/inav/pull/10959)
-- Multirotor toilet bowling detection by @breadoven in [#10854](https://github.com/iNavFlight/inav/pull/10854)
-- Reset free PIDs if coefficients are changed via CLI or MSP by @wimalopaan in [#11431](https://github.com/iNavFlight/inav/pull/11431)
-- add a new target BLADE_F4 by @hakrc1 in [#9904](https://github.com/iNavFlight/inav/pull/9904)
-- HITL/SITL X-Plane: Improvements by @Scavanger in [#11253](https://github.com/iNavFlight/inav/pull/11253)
-- HITL/SITL X-Plane fixes for merge #11253 by @sensei-hacker in [#11566](https://github.com/iNavFlight/inav/pull/11566)
-- Fix: Prioritize Airspeed over GPS for turn acceleration compensation by @shota3537 in [#11312](https://github.com/iNavFlight/inav/pull/11312)
-- Add TBS_LUCID_H7_OEM target by @bkleiner and @sensei-hacker in [#11610](https://github.com/iNavFlight/inav/pull/11610)
-- Add TBS_LUCID_H7_V3 target by @bkleiner and @sensei-hacker in [#11609](https://github.com/iNavFlight/inav/pull/11609)
-- Add support for XTX XT25F128F nor flash chip by @gaoyu2144287 in [#11590](https://github.com/iNavFlight/inav/pull/11590)
+### RC2 fixes and changes
 
-**Full Changelog**: https://github.com/iNavFlight/inav/compare/master...maintenance-9.x
+* docs: the Smart ESC's red wire is its BEC, not 5 V by @MrScothh in [12017](https://github.com/iNavFlight/inav/pull/12017)
+* Harden four MSP request paths by @Raffi1202 in [11899](https://github.com/iNavFlight/inav/pull/11899)
+* Reject JUMP waypoints with an out-of-range target by @Raffi1202 in [11900](https://github.com/iNavFlight/inav/pull/11900)
+* Derive the timer interrupt context index from the timer table by @Raffi1202 in [11901](https://github.com/iNavFlight/inav/pull/11901)
+* Do not let a switched off beeper source block the output by @Raffi1202 in [11907](https://github.com/iNavFlight/inav/pull/11907)
+* Log amperage for every current meter type, and default SD-only targets to SD blackbox by @Raffi1202 in [11902](https://github.com/iNavFlight/inav/pull/11902)
+* Let the motor test drive DSHOT motors below the configured idle by @Raffi1202 in [11908](https://github.com/iNavFlight/inav/pull/11908)
+* Reset FW throttle rate limit when switching to a non-limiting battery profile by @sensei-hacker in [11980](https://github.com/iNavFlight/inav/pull/11980)
+* osd: fix one byte out-of-bounds write when drawing HUD POIs by @Raffi1202 in [11927](https://github.com/iNavFlight/inav/pull/11927)
+* Fixed wing emergency landing: motors follow failsafe throttle only by @b14ckyy in [12041](https://github.com/iNavFlight/inav/pull/12041)
+* spi: H7 ran SPI2-4, and F7 SPI4, at twice the clock asked for by @MrScothh in [12032](https://github.com/iNavFlight/inav/pull/12032)
+* MAX7456: bound the clear-display wait by @xhlsa in [11941](https://github.com/iNavFlight/inav/pull/11941)
+* EXTI: clear pending bits before dispatching handlers by @xhlsa in [11942](https://github.com/iNavFlight/inav/pull/11942)
+* Fix unittest link break: stub navigationIsExecutingAnEmergencyLanding by @sensei-hacker in [12051](https://github.com/iNavFlight/inav/pull/12051)
+* Require nav_fw_launch_accel for throw launch detection by @Raffi1202 in [11911](https://github.com/iNavFlight/inav/pull/11911)
+* AT32F43x: assert .bss doesn't overlap the reserved stack/heap region by @ sensei-hacker in [12047](https://github.com/iNavFlight/inav/pull/12047)
+* MAVLink tunnel: resume MSP replies that do not fit the TX buffer by @b14ckyy in [12036](https://github.com/iNavFlight/inav/pull/12036)
+* Drop mission-upload snapshot and fix a stale NAV_WP_MODE race by @sensei-hacker in [12052](https://github.com/iNavFlight/inav/pull/12052)
+* cmake: make the Windows build work again by @Grabli666 in [12050](https://github.com/iNavFlight/inav/pull/12050)
+* remove accidental bootlog define by @sensei-hacker in [12040](https://github.com/iNavFlight/inav/pull/12040)
+* ESC passthrough H7/F7: give the motor pin its timer AF back on release by @error414 in [12038](https://github.com/iNavFlight/inav/pull/12038)
+* 4WAY-AM32: after send init for simonk wait 5ms by @error414 in [12037](https://github.com/iNavFlight/inav/pull/12037)
+* osd: fix sidebar scale scroll direction by @Raffi1202 in [12025](https://github.com/iNavFlight/inav/pull/12025)
+* Docs: RAM and flash coding guidelines from the size-optimisation series by @b14ckyy in [12020](https://github.com/iNavFlight/inav/pull/12020)
+* msp: put the host first in a serial passthrough by @MrScothh in [12003](https://github.com/iNavFlight/inav/pull/12003)
+* srxl2: a frame received in this cycle is not 49 days old by @MrScothh in [12002](https://github.com/iNavFlight/inav/pull/12002)
+* Fix: the second gyro is read while the log is paused by @MrScothh in [11995](https://github.com/iNavFlight/inav/pull/11995)
+* Add support for ALEX RC ALEXF722V3 flight controller by @Alex-rc-system in [11898](https://github.com/iNavFlight/inav/pull/11898)
+* RAM: move MSC-only buffers out of the tight RAM region on F4/AT32, smaller MAVLink route table @b14ckyy in [12015](https://github.com/iNavFlight/inav/pull/12015)
+* fix: extend SBUS2 and UART inversion guards to include RP2350 by @sensei-hacker in [11592](https://github.com/iNavFlight/inav/pull/11592)
 
-</TabItem>
 
-<TabItem value="9.0.0" label="9.0.0">
+**Full Changelog**: https://github.com/iNavFlight/inav/compare/9.1...maintenance-10.x
 
-# Welcome to INAV 9.0.0
 
-Please carefully read all of this document for the best possible experience and safety.
-
-:::note
-Make sure to remove props and check your motor and servo outputs before powering your upgraded flight controller with a battery for the first time. The changes to enable flexible motor and servo allocation may change what outputs your configuration uses by default.
-:::
-
-## Known Issues in 9.0
-
-- Please read INAV Github [issue](https://github.com/iNavFlight/inav/issues) reports for outstanding problems that were not resolved in time for the release.
-
-## Upgrading from a previous release
-
-### Upgrading from INAV 8.0
-
-1. Download and install the new [INAV Configurator 9.0](https://github.com/iNavFlight/inav-configurator/releases)
-2. Backup configuration with CLI `diff all` command or use the _Diff All_ and _Save to file_ buttons.
-3. Flash INAV 9.0 **WITH** _Full Chip Erase_ option enabled
-4. Load your 8.0 `Diff` settings in to the CLI. Then take a note or write down the incompatible settings changes marked in RED.
-5. Then copy your 8.0 `Diff` file and rename it 9.0. And edit the old incompatible settings.
-6. Go to CLI and load your edited INAV 9.0 `Diff`
-7. Done
-
-:::tip
-
-> **Concerning step 6**.
-> It can be a safer option to load your `Diff All` settings in two parts if you are using multiple Profiles. e.g. _Control, Mixer or Battery_.  
-> This can be done by copying and loading the `Diff All` text setting from the top, down to the bottom of the `# master` settings category. Then load that into the CLI and press enter. Once it has written, press the _Save Settings_ button.  
-> Wait until it reboots and go back to the CLI tab again, then copy and load the rest of the `Diff All` text file. Starting from the `# Control_profile 1` settings category, down to the bottom. Press enter. Once written, it will save by itself.
-> 
-:::
-
-### Diff update tool
-
-Rather than steps 4 and 5 above. You can try this diff update tool. This is a work in progress. Currently it will try to update version 7 or later diffs to version 8 or later. Just paste your full `diff all` (not `dump`) in to the tool. Select the INAV version you're upgrading to. Then press the button. It will create a new `diff` for you and give you warnings about anything you should check.
-
-[INAV CLI Update Tool](https://mrd-rc.com/iNav/INAV-CLI-Update.php)
-
-### Upgrading from older versions
-
-Please follow the instructions on [this](https://github.com/iNavFlight/inav/wiki/Upgrading-from-an-older-version-of-INAV-to-the-current-version) page.
-
-## Highlights
-
-### Fixedwing airspeed APA and pitch angle enhanced TPA support
-
-Fixedwing aircraft can now use a pitot sensor or virtual airspeed to dynamically adjust the PIDFF gains inflight. This adds the advantage of a tighter stabilization response across the whole flight speed envelope.  
-Full details of setup and tuning can be found [here](./07-pid-tuning/pid-attentuation-and-scaling.mdx). Under the topics `APA` and `TPA and Pitch angle`.
-
-### Minimum ground speed flexibility
-
-Via the [Programming Framework](./06-advanced-features/programming-framework.mdx). It allows the user to have more flexibility when flying in higher wind conditions. To ensure the airplane makes headway.  
-In addition, you can program it to dynamically adjust the minimum ground speed according to the Wind direction and Wind speed.  
-More information can be found in this [link](https://github.com/iNavFlight/inav/pull/10720).
-
-### OSD throttle gauge
-
-Allows the pilot to see the throttle as a vertical digital gauge.  
-Functional information can be found here in the [PR link](https://github.com/iNavFlight/inav/pull/10725)
-
-### Fixed wing altitude controller
-
-Changes have been made to improve its operation on a broader range of airframes. One of two methods can be selected to better suited different climb rate conditions.
-
-- Altitude Velocity controller `nav_fw_alt_use_position = OFF` (default)
-- Altitude Position controller `nav_fw_alt_use_position = ON`
-
-See [here](./07-pid-tuning/navigation-pid-tuning-fw.mdx#altitude-control-methods) for more information. And the _required_ PID tune settings for either control method.
-
-### Position estimator improvements
-
-Changes to the position estimator are mainly intended to improve issues with Z velocity accuracy but also includes code clean-ups and fixes.  
-There has also been setting changes added with the code alterations. Depending on the sensor data quality. It may be beneficial in some cases to revert your settings back to the old ones, or somewhere in between the two.
-| Name CLI | Old | New |
-| ---------- | --- | ---- |
-| `w_z_baro_v` | 0.1 | 0.35 |
-| `inav_w_z_gps_p` | 0.2 | 0.35 |
-| `inav_w_z_gps_v` | 0.1 | 0.35 |
-
-More information directly related to the changes can be found [here](https://github.com/iNavFlight/inav/pull/10818).
-
-### Sensor addition
-
-QMC5883P magnetometer driver
-
-## Other changes:
-
-- Barometer altitude added to CRSF telemetry.
-- Better Fixed wing flight detection to handle auto disarm on landing. [PR link](https://github.com/iNavFlight/inav/pull/10621)
-- Lulu filter fixes and improvements. [PR Link](https://github.com/iNavFlight/inav/pull/10416)
-- Accelerometer and Barometer temperature compensation for better altitude control - [Calibration](https://github.com/iNavFlight/inav/blob/master/docs/Sensors.md) method and [PR link](https://github.com/iNavFlight/inav/pull/10382).
-- Add flights counter to stats [PR link](https://github.com/iNavFlight/inav/pull/10020)
-- Servo speed filter for tilt-rotor VTOL. [PR link](https://github.com/iNavFlight/inav/pull/10986)
-- Enhance VTOL tilt-rotor support. To assist transition smoothness [PR link](https://github.com/iNavFlight/inav/pull/10996)
-- Better air cushion compensation for multicopters and rangefinder fix. [PR link](https://github.com/iNavFlight/inav/pull/10925)
-- Improved yaw estimation for magless multicopter operation. [PR link](https://github.com/iNavFlight/inav/pull/11114) - _The default `ahrs_acc_ignore_rate` setting has also been lowered from 20 to 15._
-- Mavlink clean-ups and fixes - [11060](https://github.com/iNavFlight/inav/pull/11060) [11061](https://github.com/iNavFlight/inav/pull/11061) [11062](https://github.com/iNavFlight/inav/pull/11062)
-- MSP changes - [11146](https://github.com/iNavFlight/inav/pull/11146) [11171](https://github.com/iNavFlight/inav/pull/11171) [11093](https://github.com/iNavFlight/inav/pull/11093) [11032](https://github.com/iNavFlight/inav/pull/11032) [10571](https://github.com/iNavFlight/inav/pull/10571) [11099](https://github.com/iNavFlight/inav/pull/11099)
-- JavaScript support tab for INAV programming framework. [PR link](https://github.com/iNavFlight/inav/pull/11143) [Docs update](./06-advanced-features/programming-framework.mdx#javascript-based-programming-alternative)
-
-### OSD/CMS changes
-
-| Name                         | Function               |
-| ---------------------------- | ---------------------- |
-| OSD_VERTICAL_SPEED_INDICATOR | New name for OSD vario |
-| OSD_ADSB_WARNING             | CMS stick menu         |
-| OSD_ADSB_INFO                | CMS stick menu         |
-| OSD_THROTTLE_GAUGE           | OSD                    |
-| OSD_NAV_MIN_GROUND_SPEED     | OSD                    |
-
-### Font changes
-
-The **Minimum Ground Speed** and **Throttle Gauge** additions to the OSD require new font symbols. The analogue fonts are up-to-date. However, there may be time needed for this to propagate to the digital systems. For HDZero and Walksnail Avatar fonts should be available soon. However DJI may take longer as they need to update the font built in to their firmware.
-
-> [!TIP]
-> Manufacturers. You can be alerted of changes that may affect your products by subscribing to the `#technical-changes` channel on the [INAV Discord Server](https://discord.com/channels/791437907478577172/1454733421048893605)
-
-## Functions
-
-| Function              | Name                          | Values                                                                                                                                                                                                                                                                                                                           |
-| --------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Battery               | SMARTPORT                     | `vbat_meter_type` , `current_meter_type`                                                                                                                                                                                                                                                                                         |
-| Programming Framework | Gimbal Sensitivity            | Scales `Operand A` from [`-16` : `15`]                                                                                                                                                                                                                                                                                           |
-| Programming Framework | Override Minimum Ground Speed | When active, sets the minimum ground speed to the value specified in `Operand A` [m/s]. Minimum allowed value is set in `nav_min_ground_speed`. Maximum value is `150`                                                                                                                                                           |
-| Programming Framework | Minimum Ground Speed [m/s]    | The current minimum ground speed allowed in navigation flight modes                                                                                                                                                                                                                                                              |
-| Programming Framework | Horizontal Wind Speed [cm/s]  | Estimated wind speed. If the wind estimator is unavailable or the wind estimation is invalid, -1 is returned                                                                                                                                                                                                                     |
-| Programming Framework | Wind Direction [deg]          | Estimated wind direction. If the wind estimator is unavailable or the wind estimation is invalid, -1 is returned                                                                                                                                                                                                                 |
-| Programming Framework | Relative Wind Offset [deg]    | The relative offset between the heading of the aircraft and the heading of the wind. 0 indicates flying directly into a headwind. Negative numbers are a left offset. For example, if -20° is shown, turning right will correct towards 0. If the wind estimator is unavailable or the wind estimation is invalid, 0 is returned |
-
-## CLI
-
-### Incompatible Settings Changes
-
-The first three CLI settings have been renamed or changed in INAV 9.0. When loading an older `diff all`, these will show errors:
-
-### New Settings
-
-| Name                                                                                                                                         | Description                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [use_control_profile](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#use_control_profile)                                   | Renames old `controlrate_profile`                                                       |
-| [mixer_control_profile_linking](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#mixer_control_profile_linking)               | Renames old `mixer_pid_profile_linking`                                                 |
-| [osd_pan_servo_range_decadegrees](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#osd_pan_servo_range_decadegrees)           | Renames old `osd_pan_servo_pwm2centideg`                                                |
-| [blackbox_arm_control](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#blackbox_arm_control)                                 | Can extend blackbox logging up to 60 seconds after disarming                            |
-| [acc_temp_correction](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#acc_temp_correction)                                   | Accelerometer temperature correction factor to compensate for accelerometer drift        |
-| [baro_temp_correction](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#baro_temp_correction)                                 | Baro temperature correction factor to compensate for Baro altitude drift                |
-| [osd_adsb_warning_style](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#osd_adsb_warning_style)                             | ADSB warning element style - COMPACT or EXTENDED                                        |
-| [nav_fw_alt_use_position](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#nav_fw_alt_use_position)                           | Use position for fixed wing altitude control rather than velocity                       |
-| [mavlink_autopilot_type](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#mavlink_autopilot_type)                             | Sets the Mavlink telemetry type - GENERIC or ARDUPILOT                                  |
-| [transition_pid_mmix_multiplier_pitch](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#transition_pid_mmix_multiplier_pitch) | Intended to solve pitch coupling in transition mode on tilting rotor VTOL                |
-| [transition_pid_mmix_multiplier_roll](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#transition_pid_mmix_multiplier_roll)                                                                                                      | intended to solve roll/yaw coupling oscillation in transition mode on tilting rotor VTOL |
-| [transition_pid_mmix_multiplier_yaw](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#transition_pid_mmix_multiplier_yaw)     | Intended to solve yaw/roll coupling oscillation in transition mode on tilting rotor VTOL |
-| [apa_pow](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#apa_pow)                                                           | Sets the strength and speed range of dynamic airspeed PID scaling                       |
-| [tpa_pitch_compensation](https://github.com/iNavFlight/inav/blob/master/docs/Settings.md#tpa_pitch_compensation)                             | Sets the strength which pitch angle will override the throttle dynamic PID scaling      |
-
-## New targets
-
-- BLUEBERRYF435WING
-- BLUEBERRYF435WING_SD
-- BOTWINGF405
-- BOTWINGF722
-- BRAHMA_F405
-- BROTHERHOBBYH743
-- BROTHERHOBBYF405V3
-- CORVON743V1
-- CORVON743V1
-- CORVON405V2
-- DAKEFPVF722X8
-- DAKEFPVH743PRO
-- DAKEFPVF435
-- HAPPYMODELF405
-- HUMMINGBIRD_FC305
-- FLYINGRCF4WINGMINI
-- FLYCOLORF4
-- FLYSPARKF4V4
-- FOXEERF405V2
-- JHEMCUF435
-- JHEMF435AIO
-- MICOAIR743AIO
-- ORBITH743
-- ORBITF435
-- ORBITF435_SD
-- RADIOLINKF405
-- RADIOLINKF722 : Add W25Q128 flash chip support
-- SKYSTARSF405V2
-- TBS_LUCID_H7_WING
-- TBS_LUCID_H7_WING_MINI
-- SPEEDYBEEF405WINGV2
-- VANTAC_RF007 : Add new FrSky/Rotorflight Vantac RF007 target with magnetometer support
-- WARPF7
-
-## What's Changed
-
-- Update Aocodarcf7mini by @dlt2018 in https://github.com/iNavFlight/inav/pull/9312
-- Add a template for new target PR by @mmosca in https://github.com/iNavFlight/inav/pull/9946
-- Add flights counter to stats by @ TransientTetra in https://github.com/iNavFlight/inav/pull/10020
-- Update Buzzer.md by @wchnflr in https://github.com/iNavFlight/inav/pull/10121
-- Added Zerodrag WARP7 by @vishnumda in https://github.com/iNavFlight/inav/pull/10262
-- Enable MSP override build flag by default by @xznhj8129 in https://github.com/iNavFlight/inav/pull/10330
-- Accelerometer and Barometer temperature compensation by @breadoven in https://github.com/iNavFlight/inav/pull/10382
-- Change gimbal sensitivity from programming framework by @error414 in https://github.com/iNavFlight/inav/pull/10405
-- MSP DisplayPort add DJI Native video system by @mmosca in https://github.com/iNavFlight/inav/pull/10440
-- Lulu fixes and improvements by @pjpei in https://github.com/iNavFlight/inav/pull/10416
-- Add new targets: MicoAir743AIO and MicoAir743v2 by @Minderring in https://github.com/iNavFlight/inav/pull/10557
-- MSP command to get radar position of other planes from esp32radar by jeffhendrix in https://github.com/iNavFlight/inav/pull/10571
-- Add new target ORBITF435 by @orbittechnologyx in https://github.com/iNavFlight/inav/pull/10578
-- Update libraries - pre-req for H7A3 by @mmosca in https://github.com/iNavFlight/inav/pull/10593
-- Fixed wing flight detection fix by @breadoven in https://github.com/iNavFlight/inav/pull/10621
-- Matekf405 spi flash blackbox fix by @mmosca in https://github.com/iNavFlight/inav/pull/10630
-- TBS_LUCID_H7: fix gyro2 by @bkleiner in https://github.com/iNavFlight/inav/pull/10678
-- fix LTM attitude (mis-cast) by @stronnag in https://github.com/iNavFlight/inav/pull/10680
-- Enable second dynamic gyro only if primary is enabled by @DzikuVx in https://github.com/iNavFlight/inav/pull/10687
-- Add barometer altitude to CRSF telemetry by @her01n in https://github.com/iNavFlight/inav/pull/10694
-- improve cli status NAV reasons by @stronnag in https://github.com/iNavFlight/inav/pull/10696
-- Updates to Iterm Lock for better readability by @DzikuVx in https://github.com/iNavFlight/inav/pull/10699
-- Add more flexibility for minimum ground speed by @MrD-RC in https://github.com/iNavFlight/inav/pull/10720
-- Update OSD.md by @MrD-RC in https://github.com/iNavFlight/inav/pull/10722
-- Add throttle gauge option to OSD by @MrD-RC in https://github.com/iNavFlight/inav/pull/10725
-- Update VTOL.md by DanielOBenson in [10775](https://github.com/iNavFlight/inav/pull/10775), [10779](https://github.com/iNavFlight/inav/pull/10779), [10780](https://github.com/iNavFlight/inav/pull/10780)
-- fixed crash: Firmware crash when OSD is disabled but MSP Display UART is allocated by @RomanLut in https://github.com/iNavFlight/inav/pull/10792
-- Brother h743 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10805
-- Add new target: DAKEFPVF722X8 by @ThanYangFPV in https://github.com/iNavFlight/inav/pull/10811
-- Position estimator improvements by @breadoven in https://github.com/iNavFlight/inav/pull/10818
-- Add ADSB to CMS menu by @P-I-Engineer in https://github.com/iNavFlight/inav/pull/10820
-- New target JHEMCUF435 (non-AIO) by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10825
-- Change the spelling error by @shivam-daksh in https://github.com/iNavFlight/inav/pull/10827
-- Docs: LED pin PWM as PINIO by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10831
-- DAKEFPVF722X8: Add UART3 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10832
-- dmesg: log init messages to RAM until serial init by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10836
-- Add new target CORVON743V1 by @holydust in https://github.com/iNavFlight/inav/pull/10839
-- F435 correct uart->tx_af by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10840
-- New target DAKEFPVH743 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10843
-- Programming Framework.md - typo by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10861
-- Use Nav max bank angle for multirotor ATTI mode by @breadoven in https://github.com/iNavFlight/inav/pull/10866
-- Fix cardinal OSD icon for DJI by @error414 in https://github.com/iNavFlight/inav/pull/10871
-- Add functions to serial.md by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10880
-- Fix osd.md, add missing OSD_NAV_FW_ALT_CONTROL_RESPONSE by @druckgott in https://github.com/iNavFlight/inav/pull/10882
-- Add support for SKYSTARSF405V2 by @DusKing1 in https://github.com/iNavFlight/inav/pull/10884
-- Add new target ORBITH743 by @orbittechnologyx in https://github.com/iNavFlight/inav/pull/10889
-- Reversible motor fixes by @breadoven in https://github.com/iNavFlight/inav/pull/10890
-- Extend msp_override_mask to 32bits / channels by @stronnag in https://github.com/iNavFlight/inav/pull/10891
-- Removed dead links from the beepers list by @medvedev in https://github.com/iNavFlight/inav/pull/10894
-- Add custom targets for BOTWINGF405 and BOTWINGF722 flight controllers by @PrateekShanker99 in https://github.com/iNavFlight/inav/pull/10895
-- Add new target CORVON405V2 by @holydust in https://github.com/iNavFlight/inav/pull/10897
-- Corrected approach length marker by @b14ckyy in https://github.com/iNavFlight/inav/pull/10899
-- For burst mode dmar, define as DMA_REQUEST_TIMx_UP by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10900
-- Update Bug_report.md by @b14ckyy in https://github.com/iNavFlight/inav/pull/10902
-- Option to use position for fixed wing nav altitude control by @breadoven in https://github.com/iNavFlight/inav/pull/10903
-- Docs: create contributing.md by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10905
-- Nav RTH climb first fix by @breadoven in https://github.com/iNavFlight/inav/pull/10908
-- Add TBS_LUCID_H7_WING by @bkleiner in https://github.com/iNavFlight/inav/pull/10909
-- Add TBS_LUCID_H7_WING_MINI by @bkleiner in https://github.com/iNavFlight/inav/pull/10910
-- LED pin PWM.md: update link to screenshot by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10914
-- Nav position estimator baro air cushion compensation fix by @breadoven in https://github.com/iNavFlight/inav/pull/10925
-- ADSB - Use extended OSD glyphs for dot in numbers and improve aircraft warning by @error414 in https://github.com/iNavFlight/inav/pull/10927
-- Branches clean up : merge docs from master to maintenance-8.x.x by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10932
-- Add New Target: DAKEFPVH743PRO by @ThanYangFPV in https://github.com/iNavFlight/inav/pull/10940
-- Backport #10382 baro temp compensation to maintenance-8.x.x by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10946
-- 8.1 change gimbal sensitivity from programming framework by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10950
-- CADDXF4_AIO_ELRS baro uses i2c2 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10951
-- 8.1 JH fix matek f405 variants by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10952
-- ADD NEW TARGET HUMMINGBIRD_FC305 by @LYNHQQ in https://github.com/iNavFlight/inav/pull/10954
-- Blackbox logging arm behaviour setting option by @breadoven in https://github.com/iNavFlight/inav/pull/10955
-- Add New Target DAKEFPVF435 by @ThanYangFPV in https://github.com/iNavFlight/inav/pull/10956
-- Create Building in Github Codespace.md by @WizzardDr in https://github.com/iNavFlight/inav/pull/10957
-- Flycolorf4 target by @DzikuVx in https://github.com/iNavFlight/inav/pull/10963
-- Foxeer F405V2 by @DzikuVx in https://github.com/iNavFlight/inav/pull/10964
-- Targets for darkmatter BRAHMA boards by @DzikuVx in https://github.com/iNavFlight/inav/pull/10965
-- Fix changing msp receiver crash by @stronnag in https://github.com/iNavFlight/inav/pull/10971
-- Jh fix gcc15 warnings by @stronnag in https://github.com/iNavFlight/inav/pull/10972
-- SpeedyBeeF405Wing V2 target by @DzikuVx in https://github.com/iNavFlight/inav/pull/10976
-- Fixes Building in Docker by @Lebensgefahr in https://github.com/iNavFlight/inav/pull/10982
-- Better default display i2c bus by @sensei-hacker in https://github.com/iNavFlight/inav/pull/10984
-- Allow servo speed filter carry over on the mixer profile switch by @shota3527 in https://github.com/iNavFlight/inav/pull/10986
-- Fixes for Brahma targets: F405 and F722 by @DzikuVx in https://github.com/iNavFlight/inav/pull/10987
-- Add New Target HAPPYMODELF405 by @githubDLG in https://github.com/iNavFlight/inav/pull/10989
-- Add QMC5883P driver by @BortEngineerDude in https://github.com/iNavFlight/inav/pull/10994
-- Fix some typos by @valeriyvan in https://github.com/iNavFlight/inav/pull/11003
-- Add target RADIOLINKF405 by @radiolinkW in https://github.com/iNavFlight/inav/pull/11006
-- Blackbox servos fix by @breadoven in https://github.com/iNavFlight/inav/pull/11010
-- Added ICM42605 IMU support for SKYSTARSH743HD by @DusKing1 in https://github.com/iNavFlight/inav/pull/11014
-- Fix Mac SITL CI by @Scavanger in https://github.com/iNavFlight/inav/pull/11017
-- DAKEFPVF722 SPL06 support by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11022
-- Lucid_h7: add pc13 for 9v en by @bkleiner in https://github.com/iNavFlight/inav/pull/11023
-- DAKEFPVF722 support for DPS310 by @ThanYangFPV in https://github.com/iNavFlight/inav/pull/11041
-- New feature: SmartPort battery sensor by @functionpointer in https://github.com/iNavFlight/inav/pull/11045
-- Ublox: include array index to set satellites with no signal as unused by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11064
-- Dakefpvf435 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11066
-- Update (fixed spelling mistakes in the page) GPS_fix_estimation.md by @Fire18Parrot in [11068](https://github.com/iNavFlight/inav/pull/11068) and [11071](https://github.com/iNavFlight/inav/pull/11071)
-- Brotherhobbyf405 v3 - tested correct by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11073
-- Add new target blueberryF435wing by @sunyanmeng963 in https://github.com/iNavFlight/inav/pull/11074
-- Replace "exposition" with "exponential" in Settings.md by @jp39 in https://github.com/iNavFlight/inav/pull/11084
-- Rename numeric vario to vertical speed indicator by @MrD-RC in https://github.com/iNavFlight/inav/pull/11085
-- Fix typo in Control Profiles documentation by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11086
-- Update external mag I2C driver registration for HUMMINGBIRD_FC305 @LYNHQQ in https://github.com/iNavFlight/inav/pull/11090
-- Update CRSF telemetry modes sensor to better reflect INAV modes by @MrD-RC in https://github.com/iNavFlight/inav/pull/11094
-- Update Geofence AUTO mode to GEO by @MrD-RC in https://github.com/iNavFlight/inav/pull/11096
-- Corrected mode display ordering by @MrD-RC in https://github.com/iNavFlight/inav/pull/11097
-- Fix buffer overflow from deprecated MSP2_INAV_LOGIC_CONDITIONS by @MrD-RC in https://github.com/iNavFlight/inav/pull/11099
-- Update throttle gauge skip by @MrD-RC in https://github.com/iNavFlight/inav/pull/11101
-- Made SITL ports configurable by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11103
-- Update SmartPort telemetry to reflect latest flight modes by @MrD-RC in https://github.com/iNavFlight/inav/pull/11104
-- Update status flag check for QMC5883 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11105
-- Updates to wind in the IPF by @MrD-RC in https://github.com/iNavFlight/inav/pull/11109
-- Update cygwin ci script for the sitl by @stronnag in https://github.com/iNavFlight/inav/pull/11111
-- Update "Building SITL" document by @stronnag in https://github.com/iNavFlight/inav/pull/11113
-- Add scaling to pan servo offset by @MrD-RC in https://github.com/iNavFlight/inav/pull/11072
-- Vtol.md: s/pid_profile/control_profile/ by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11108
-- Raise the limit to display CRSF SNR values on OSD by @rmaia3d in https://github.com/iNavFlight/inav/pull/9793
-- Better yaw estimation for mulitirotor(magless operation) by @shota3527 in https://github.com/iNavFlight/inav/pull/11114
-- MSP2 via CSFR/SmartPort telemetry by @error414 in https://github.com/iNavFlight/inav/pull/11093
-- MSP protocol JSON definition file + derived documentation generation by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11088
-- Remove legacy option of rebooting fc without using MSP by @mmosca in https://github.com/iNavFlight/inav/pull/9970
-- Fix ADSB cardinal for broken mag direction by @error414 in https://github.com/iNavFlight/inav/pull/11076
-- Mavlink systemid cli by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11062
-- MAV_CMD_DO_REPOSITION to WP#255 for GCS NAV by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11061
-- Regen mavlink headers + add missing values to funcs in mavlink.c by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11060
-- Add options to adjust motor RPY when transition mode is activate(vtol) by @shota3527 in https://github.com/iNavFlight/inav/pull/10996
-- MSP json rev2 by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11115
-- Battery control profile off by 1 by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11118
-- Update references to that should be control_profile by @MrD-RC in https://github.com/iNavFlight/inav/pull/11122
-- New target: FlyingRC F4wing mini by @dixi83 in https://github.com/iNavFlight/inav/pull/11092
-- Update FlyingRC F4Wing Mini target by @MrD-RC in https://github.com/iNavFlight/inav/pull/11131
-- NEXUSX: USE_DSHOT_DMAR, use TIM2 instead of TIM5 by @functionpointer in https://github.com/iNavFlight/inav/pull/11129
-- Add I2C compass driver registration for HUMMINGBIRD FC305 by @LYNHQQ in https://github.com/iNavFlight/inav/pull/11134
-- Normalize line endings to LF in src/main/target/FLYSPARKF4V4 in https://github.com/iNavFlight/inav/pull/11137
-- Revert #11025 "[crsf] add temperature, RPM and AirSpeed telemetry" in https://github.com/iNavFlight/inav/pull/11139
-- Add JavaScript programming documentation by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11143
-- Add flyspark target by @FlySparkfpv in https://github.com/iNavFlight/inav/pull/10788
-- Dynamic Custom OSD Elements position changing by companion computer by @Ahmed-hadzi in https://github.com/iNavFlight/inav/pull/11095
-- Add JHEMCU F435 AIO target board support by @jhemcu in https://github.com/iNavFlight/inav/pull/10740
-- MSP2 message exposing 3D attitude, position, and velocity by @yakorch in https://github.com/iNavFlight/inav/pull/11032
-- Fix H743 USB MSC regression and SDIO reliability issues by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11194
-- Add airspeed TPA support by @shota3527 in https://github.com/iNavFlight/inav/pull/11042
-- Improve APA safety: pitot validation, reduced gains, safe defaults by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11222
-- Add optional DFU mode parameter to MSP_REBOOT command by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11238
-- Fix blackbox corruption when no motors defined in mixer by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11220
-- Improve blackbox DEBUG documentation by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11239
-- Add prominent download links to README by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11221
-- Add maintenance-9.x to nightly build workflow by @sensei-hacker in https://github.com/iNavFlight/inav/pull/11204
-- 8226 deprecated, enum parse fix, enums json by @xznhj8129 in https://github.com/iNavFlight/inav/pull/11185
-
-**Full Changelog**: https://github.com/iNavFlight/inav/compare/8.0.1...9.0.0
 </TabItem>
 
 </Tabs>
