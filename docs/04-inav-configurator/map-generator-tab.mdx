@@ -48,7 +48,9 @@ Copernicus is the default because it is about twice as accurate on bare earth (m
 
 ![DEM accuracy of both sources measured against the ICESat-2 laser](/img/app/map-generator-dem-accuracy.png)
 
-The **Elevation Profile** in the **Mission Control** tab uses a different online source, ASTER, while the generated tiles use the source picked in this tab (Copernicus GLO-30 by default), so the two can show different heights for the same spot. Only the flight controller's terrain features (Terrain AGL Hold and the **Terrain AGL** OSD element) use terrain data, and they read it only from the `.TER` tiles on the SD card. Waypoint missions and RTH do not follow terrain yet.
+The **Elevation Profile** in the **Mission Control** tab uses a different online source, ASTER, while the generated tiles use the source picked in this tab (Copernicus GLO-30 by default), so the two can show different heights for the same spot.
+On the flight controller, only the terrain features (such as Terrain AGL Hold and the **Terrain AGL** OSD element) use terrain data, and they read it only from the `.TER` tiles on the SD card.
+Waypoint missions and RTH do not follow terrain.
 
 ## Good to know
 
